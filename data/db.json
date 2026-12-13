@@ -1,5 +1,13 @@
 {
   "pin": "6263",
-  "sections": [],
+  "sections": [
+    {
+      "id": "sec-1797200625759",
+      "name": "Чертежи",
+      "system": false,
+      "icon": "blueprint",
+      "color": "#DC2626"
+    }
+  ],
   "files": []
 }
