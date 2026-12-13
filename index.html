@@ -177,21 +177,24 @@
       }
     }
 
-    /* Кнопка Назад в шапке слева в стиле мессенджеров */
+    /* Закреплённая кнопка Назад вверху слева в цвете кнопки + */
     .header-back-btn {
       display: inline-flex;
       align-items: center;
-      gap: 2px;
-      padding: 6px 8px 6px 2px;
-      border-radius: 10px;
-      color: var(--ral-6038);
-      font-size: 14px;
+      gap: 3px;
+      padding: 7px 11px 7px 7px;
+      border-radius: 9999px;
+      background-color: var(--ral-6038);
+      color: #ffffff;
+      font-size: 13px;
       font-weight: 700;
       line-height: 1;
+      box-shadow: 0 4px 12px rgba(0, 181, 26, 0.3);
       transition: background-color 0.15s ease, transform 0.12s ease;
+      flex-shrink: 0;
     }
     .header-back-btn:hover {
-      background-color: var(--ral-6018-light);
+      background-color: var(--ral-6038-hover);
     }
     .header-back-btn:active {
       transform: scale(0.95);
@@ -215,7 +218,8 @@
       font-size: 9.5px;
       font-weight: 600;
       line-height: 1.05;
-      min-width: 58px;
+      min-width: 56px;
+      flex-shrink: 0;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
     .status-stack-btn:hover {
@@ -242,11 +246,11 @@
       transition: opacity 0.15s ease;
     }
 
-    /* Компактная плавающая кнопка + справа внизу в цвете RAL 6038 */
+    /* Закреплённая круглая кнопка + в правом нижнем углу в цвете RAL 6038 */
     .fab-btn {
       position: fixed;
-      bottom: 22px;
-      right: 22px;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      right: calc(22px + env(safe-area-inset-right, 0px));
       width: 52px;
       height: 52px;
       border-radius: 9999px;
@@ -268,8 +272,8 @@
     }
     .fab-tooltip {
       position: fixed;
-      bottom: 30px;
-      right: 84px;
+      bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+      right: calc(84px + env(safe-area-inset-right, 0px));
       background: #1f2421;
       color: #fff;
       font-size: 13px;
@@ -363,20 +367,20 @@
 
   <!-- ==================== ШАПКА (ЗАКРЕПЛЕНА СВЕРХУ) ==================== -->
   <header class="bg-white border-b-2 border-[#00B51A] sticky top-0 z-30 shadow-xs">
-    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-      <!-- Левая колонка: кнопка Назад в стиле мессенджеров -->
-      <div class="flex items-center justify-start min-w-0">
+    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- Левая зона: закреплённая кнопка Назад в цвете кнопки + -->
+      <div class="flex items-center justify-start shrink-0">
         <button type="button" id="headerBackBtn" onclick="handleHeaderBack()" class="header-back-btn hidden" aria-label="Назад">
-          <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
             <path d="m15 18-6-6 6-6"/>
           </svg>
           <span>Назад</span>
         </button>
       </div>
 
-      <!-- Центральная колонка: логотип и название по центру -->
-      <button type="button" onclick="goHome()" class="flex items-center justify-center gap-2.5 text-left group focus:outline-none">
-        <div class="h-11 w-13 rounded-xl bg-white flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+      <!-- Центральная зона: логотип и название рядом по центру -->
+      <button type="button" onclick="goHome()" class="flex items-center justify-center gap-2 text-left group focus:outline-none mx-auto min-w-0">
+        <div class="h-10 w-12 rounded-xl bg-white flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
           <svg class="w-full h-full" viewBox="0 0 120 104" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Логотип СПЕЦТРЕСТ 35">
             <rect x="3" y="3" width="114" height="98" rx="10" fill="#FFFFFF" stroke="#00B51A" stroke-width="5"/>
             <polygon points="15,31 60,11 105,31 100.5,40.5 60,22.5 19.5,40.5" fill="#00B51A"/>
@@ -386,18 +390,18 @@
             <text x="60" y="94.5" text-anchor="middle" fill="#00B51A" font-family="'Inter', Arial, sans-serif" font-weight="800" font-size="8.6" letter-spacing="0.45">СПЕЦТРЕСТ 35</text>
           </svg>
         </div>
-        <div>
-          <div class="text-lg sm:text-xl font-extrabold tracking-tight text-[#00B51A] leading-none whitespace-nowrap">
+        <div class="min-w-0">
+          <div class="text-base sm:text-xl font-extrabold tracking-tight text-[#00B51A] leading-none whitespace-nowrap">
             СПЕЦТРЕСТ35
           </div>
-          <div class="text-[9.5px] sm:text-[10.5px] text-gray-500 font-medium mt-0.5 whitespace-nowrap">
+          <div class="text-[9px] sm:text-[10px] text-gray-500 font-medium mt-0.5 whitespace-nowrap">
             Документация объекта Setl
           </div>
         </div>
       </button>
 
-      <!-- Правая колонка: компактная кнопка статуса (верхнее слово, замок, нижнее слово) -->
-      <div class="flex items-center justify-end">
+      <!-- Правая зона: компактная кнопка статуса (верхнее слово, замок, нижнее слово) -->
+      <div class="flex items-center justify-end shrink-0">
         <button type="button" id="authStatusBtn" onclick="openPinSettings()" class="status-stack-btn" aria-label="Статус доступа">
           <span id="lockTopWord">Только</span>
           <span id="lockIcon"></span>
@@ -463,7 +467,7 @@
 
   </main>
 
-  <!-- ==================== ПЛАВАЮЩАЯ КНОПКА + СПРАВА ВНИЗУ ==================== -->
+  <!-- ==================== ЗАКРЕПЛЁННАЯ КНОПКА + В ПРАВОМ НИЖНЕМ УГЛУ ==================== -->
   <button type="button" id="fabAddBtn" onclick="handleFabClick()" class="fab-btn" aria-label="Добавить">
     <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
       <path d="M12 5v14M5 12h14"/>
