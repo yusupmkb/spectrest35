@@ -14,6 +14,13 @@
       "system": false,
       "icon": "signature",
       "color": "#2563EB"
+    },
+    {
+      "id": "sec-1797201374081",
+      "name": "Прочее",
+      "system": false,
+      "icon": "building",
+      "color": "#00B51A"
     }
   ],
   "files": [
