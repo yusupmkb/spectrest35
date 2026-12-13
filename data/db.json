@@ -9,5 +9,50 @@
       "color": "#DC2626"
     }
   ],
-  "files": []
+  "files": [
+    {
+      "id": "file-1797200564983-dtj3",
+      "sectionId": "sec-1797200417331",
+      "name": "1 - Общие данные.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 93245,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200417331/file-1797200564983-dtj3.pdf",
+      "sha": "8a6f38672273bbbb015d0ea36fc0ba7070662b15"
+    },
+    {
+      "id": "file-1797200562641-4s9m",
+      "sectionId": "sec-1797200417331",
+      "name": "4  - Типы полов 1 и тех этажей.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 486216,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200417331/file-1797200562641-4s9m.pdf",
+      "sha": "da0cd22db45f081581b73878e3d8a9e55608a18e"
+    },
+    {
+      "id": "file-1797200559803-pr6n",
+      "sectionId": "sec-1797200417331",
+      "name": "5 - Типы полов 2 -12 этажей.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 367706,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200417331/file-1797200559803-pr6n.pdf",
+      "sha": "4f60083cb08162003d6b781d8e1f7b2de4f9561d"
+    },
+    {
+      "id": "file-1797200557103-sxmr",
+      "sectionId": "sec-1797200417331",
+      "name": "9  - Спецификация.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 202989,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200417331/file-1797200557103-sxmr.pdf",
+      "sha": "19891c5b9dce302f89d42cdb642ae5f8cf0e094f"
+    }
+  ]
 }
