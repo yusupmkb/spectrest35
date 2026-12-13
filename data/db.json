@@ -2,13 +2,6 @@
   "pin": "6263",
   "sections": [
     {
-      "id": "sec-approved",
-      "name": "Согласованные схемы",
-      "system": true,
-      "icon": "bolt",
-      "color": "#2563EB"
-    },
-    {
       "id": "sec-1797200417331",
       "name": "Чертежи",
       "system": false,
@@ -16,28 +9,5 @@
       "color": "#DC2626"
     }
   ],
-  "files": [
-    {
-      "id": "file-1797199093582-otuy",
-      "sectionId": "sec-approved",
-      "name": "раскладка теплый пол 3.1.pdf",
-      "ext": "PDF",
-      "mime": "application/pdf",
-      "size": 2444159,
-      "date": "14.12.2026",
-      "storagePath": "data/files/sec-approved/file-1797199093582-otuy.pdf",
-      "sha": "9b5b141dc773097d1d62b1671f7126d60552e038"
-    },
-    {
-      "id": "file-1797199090051-s2b4",
-      "sectionId": "sec-approved",
-      "name": "раскладка теплый пол 3.2.pdf",
-      "ext": "PDF",
-      "mime": "application/pdf",
-      "size": 2317433,
-      "date": "14.12.2026",
-      "storagePath": "data/files/sec-approved/file-1797199090051-s2b4.pdf",
-      "sha": "8fd6cfd30986b90c77312527099dd64a568b3f22"
-    }
-  ]
+  "files": []
 }
