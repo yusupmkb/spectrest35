@@ -18,6 +18,28 @@
   ],
   "files": [
     {
+      "id": "file-1797201141177-z0uw",
+      "sectionId": "sec-1797200799489",
+      "name": "Согл Схема плитка моп 3.2.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 4692300,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200799489/file-1797201141177-z0uw.pdf",
+      "sha": "719b65c374faf4d68a3281a2735e4eb3df942d80"
+    },
+    {
+      "id": "file-1797201137873-228x",
+      "sectionId": "sec-1797200799489",
+      "name": "Согл Схема плитка моп 3.1.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 4280767,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200799489/file-1797201137873-228x.pdf",
+      "sha": "dd95cf1336437eda0e735e0b57465d7b425e2c25"
+    },
+    {
       "id": "file-1797201109249-1y12",
       "sectionId": "sec-1797200799489",
       "name": "Согл Схема потолка моп 3.2.pdf",
