@@ -21,6 +21,13 @@
       "system": false,
       "icon": "building",
       "color": "#00B51A"
+    },
+    {
+      "id": "sec-1797205316148",
+      "name": "Эталонные акты",
+      "system": false,
+      "icon": "doc",
+      "color": "#7C3AED"
     }
   ],
   "files": [
