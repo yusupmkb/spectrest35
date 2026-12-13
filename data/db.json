@@ -14,13 +14,6 @@
       "system": true,
       "icon": "bolt",
       "color": "#2563EB"
-    },
-    {
-      "id": "sec-misc",
-      "name": "Разное",
-      "system": true,
-      "icon": "folder",
-      "color": "#4B5563"
     }
   ],
   "files": [
