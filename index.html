@@ -235,60 +235,61 @@
       opacity: 1;
     }
 
-    /* Плавающая полукругло-полуквадратная кнопка Назад слева внизу */
+    /* Полукруглая плавающая кнопка Назад слева внизу в цвет RAL 6038 */
     .fab-back-btn {
       position: fixed;
       bottom: calc(22px + env(safe-area-inset-bottom, 0px));
       left: 22px;
       height: 52px;
-      padding: 0 20px 0 16px;
-      border-radius: 14px 26px 26px 14px;
-      background-color: #ffffff;
-      color: #181c18;
-      border: 2px solid var(--ral-6038);
+      padding: 0 22px 0 18px;
+      border-radius: 9999px;
+      background-color: var(--ral-6038);
+      color: #ffffff;
+      border: none;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       font-size: 15px;
       font-weight: 700;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 8px 22px rgba(0, 181, 26, 0.38);
       z-index: 40;
       transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
     .fab-back-btn:hover {
-      background-color: var(--ral-6018-light);
-      transform: scale(1.03);
+      background-color: var(--ral-6038-hover);
+      transform: scale(1.04);
     }
     .fab-back-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
     }
     .fab-back-btn.hidden {
       display: none;
     }
 
-    /* Всегда закреплённая круглая кнопка закрытия файла справа сверху */
+    /* Всегда закреплённая круглая кнопка X закрытия файла справа сверху */
     .viewer-close-btn {
       position: fixed;
       top: calc(16px + env(safe-area-inset-top, 0px));
       right: calc(16px + env(safe-area-inset-right, 0px));
-      width: 46px;
-      height: 46px;
+      width: 48px;
+      height: 48px;
       border-radius: 9999px;
-      background-color: rgba(17, 24, 39, 0.88);
+      background-color: rgba(17, 24, 39, 0.9);
       color: #ffffff;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 9999;
+      z-index: 10000;
+      cursor: pointer;
       transition: transform 0.15s ease, background-color 0.15s ease;
     }
     .viewer-close-btn:hover {
-      background-color: rgba(31, 41, 55, 0.96);
+      background-color: rgba(31, 41, 55, 0.98);
       transform: scale(1.05);
     }
     .viewer-close-btn:active {
@@ -430,7 +431,7 @@
 
   <!-- ==================== ПЛАВАЮЩАЯ КНОПКА НАЗАД СЛЕВА ВНИЗУ ==================== -->
   <button type="button" id="fabBackBtn" onclick="handleFloatingBack()" class="fab-back-btn hidden" aria-label="Назад">
-    <svg class="w-5 h-5 text-[#00B51A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
       <path d="m15 18-6-6 6-6"/>
     </svg>
     <span>Назад</span>
@@ -547,16 +548,16 @@
     </div>
   </div>
 
-  <!-- ==================== ВСЕГДА ЗАКРЕПЛЁННАЯ КНОПКА ЗАКРЫТИЯ ФАЙЛА СПРАВА СВЕРХУ ==================== -->
+  <!-- ==================== ВСЕГДА ЗАКРЕПЛЁННАЯ КРУГЛАЯ КНОПКА X ЗАКРЫТИЯ ФАЙЛА СПРАВА СВЕРХУ ==================== -->
   <button
     type="button"
     id="viewerCloseBtn"
     onclick="closeViewer()"
     aria-label="Закрыть документ"
-    title="Закрыть"
+    title="Закрыть документ"
     class="viewer-close-btn hidden"
   >
-    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
       <path d="M18 6 6 18M6 6l12 12"/>
     </svg>
   </button>
@@ -589,12 +590,6 @@
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
-
-    // Определение iPhone / iPad для нативного векторного просмотра PDF в высоком качестве
-    function isIOSDevice() {
-      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     }
 
     const DEFAULT_SECTIONS = [
@@ -1663,39 +1658,12 @@
       }
     }
 
-    // --- Встроенный просмотрщик документов ---
+    // --- Встроенный просмотрщик документов (включая PDF с закреплённой кнопкой X) ---
     async function viewFile(fileId) {
       const meta = filesMeta.find(f => f.id === fileId);
       if (!meta) return;
 
       const ext = meta.ext.toUpperCase();
-
-      // На iPhone / iPad открываем PDF сразу в нативном векторном просмотрщике Apple (максимальная чёткость при зуме)
-      if (ext === 'PDF' && isIOSDevice()) {
-        try {
-          showToast('Открытие чертежа в высоком качестве...');
-          if (currentViewerBlobUrl) {
-            URL.revokeObjectURL(currentViewerBlobUrl);
-            currentViewerBlobUrl = null;
-          }
-          const pdfBlob = await fetchFileBlob(meta, false);
-          currentViewerBlobUrl = URL.createObjectURL(pdfBlob);
-
-          const link = document.createElement('a');
-          link.href = currentViewerBlobUrl;
-          link.target = '_blank';
-          link.rel = 'noopener';
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          return;
-        } catch (err) {
-          console.error('iOS PDF open error:', err);
-          showToast('Не удалось открыть PDF');
-          return;
-        }
-      }
-
       currentViewerFile = meta;
       currentPdfDoc = null;
 
@@ -1732,7 +1700,7 @@
         } else if (['TXT', 'MD', 'JSON', 'LOG'].includes(ext)) {
           const text = new TextDecoder('utf-8').decode(arrayBuffer);
           viewerBody.innerHTML = `
-            <pre class="bg-white text-gray-900 p-4 pt-16 min-h-full w-full text-xs sm:text-sm overflow-x-auto whitespace-pre-wrap">${escapeHtml(text)}</pre>
+            <pre class="bg-white text-gray-900 p-4 pt-20 min-h-full w-full text-xs sm:text-sm overflow-x-auto whitespace-pre-wrap">${escapeHtml(text)}</pre>
           `;
         } else {
           viewerBody.innerHTML = `
@@ -1824,7 +1792,7 @@
 
       window._currentWorkbook = workbook;
       container.innerHTML = `
-        <div class="bg-white p-3 pt-16 min-h-full w-full overflow-hidden">
+        <div class="bg-white p-3 pt-20 min-h-full w-full overflow-hidden">
           ${tabsHtml}
           <div id="excelTableWrap" class="excel-table overflow-x-auto">
             ${htmlTable}
@@ -1853,7 +1821,7 @@
       if (!window.mammoth) throw new Error('Mammoth library not loaded');
       const result = await mammoth.convertToHtml({ arrayBuffer });
       container.innerHTML = `
-        <div class="bg-white p-4 sm:p-8 pt-16 min-h-full w-full docx-content">
+        <div class="bg-white p-4 sm:p-8 pt-20 min-h-full w-full docx-content">
           ${result.value || '<p class="text-gray-400">Пустой документ</p>'}
         </div>
       `;
