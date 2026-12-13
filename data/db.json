@@ -25,6 +25,17 @@
   ],
   "files": [
     {
+      "id": "file-1797201386163-iszm",
+      "sectionId": "sec-1797201374081",
+      "name": "Согласованная схема каркаса МОП.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 470320,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797201374081/file-1797201386163-iszm.pdf",
+      "sha": "ab1fbfb57f731d48e8fb0a69ade3f0ef6387ba06"
+    },
+    {
       "id": "file-1797201152722-2gp5",
       "sectionId": "sec-1797200799489",
       "name": "раскладка теплый пол 3.1.pdf",
