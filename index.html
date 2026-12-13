@@ -177,18 +177,28 @@
       }
     }
 
-    /* Закреплённая кнопка Назад вверху слева в цвете кнопки + */
+    /* Шапка с фиксированным центром независимо от наличия кнопки Назад */
+    .header-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Закреплённая кнопка Назад вверху слева в цвете кнопки + (высота ~в 2 раза больше, длина чуть больше) */
     .header-back-btn {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      padding: 7px 11px 7px 7px;
-      border-radius: 9999px;
+      justify-content: center;
+      gap: 4px;
+      min-height: 54px;
+      padding: 12px 15px 12px 11px;
+      border-radius: 16px;
       background-color: var(--ral-6038);
       color: #ffffff;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
-      line-height: 1;
+      line-height: 1.1;
       box-shadow: 0 4px 12px rgba(0, 181, 26, 0.3);
       transition: background-color 0.15s ease, transform 0.12s ease;
       flex-shrink: 0;
@@ -199,8 +209,9 @@
     .header-back-btn:active {
       transform: scale(0.95);
     }
-    .header-back-btn.hidden {
-      display: none;
+    .header-back-btn.invisible-slot {
+      visibility: hidden;
+      pointer-events: none;
     }
 
     /* Компактная двухстрочная кнопка статуса с замком посередине */
@@ -367,19 +378,19 @@
 
   <!-- ==================== ШАПКА (ЗАКРЕПЛЕНА СВЕРХУ) ==================== -->
   <header class="bg-white border-b-2 border-[#00B51A] sticky top-0 z-30 shadow-xs">
-    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
-      <!-- Левая зона: закреплённая кнопка Назад в цвете кнопки + -->
-      <div class="flex items-center justify-start shrink-0">
-        <button type="button" id="headerBackBtn" onclick="handleHeaderBack()" class="header-back-btn hidden" aria-label="Назад">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2 header-grid">
+      <!-- Левая колонка: закреплённая кнопка Назад в цвете кнопки + -->
+      <div class="flex items-center justify-start min-w-0">
+        <button type="button" id="headerBackBtn" onclick="handleHeaderBack()" class="header-back-btn invisible-slot" aria-label="Назад">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="m15 18-6-6 6-6"/>
           </svg>
           <span>Назад</span>
         </button>
       </div>
 
-      <!-- Центральная зона: логотип и название рядом по центру -->
-      <button type="button" onclick="goHome()" class="flex items-center justify-center gap-2 text-left group focus:outline-none mx-auto min-w-0">
+      <!-- Центральная колонка: логотип и название всегда по центру экрана -->
+      <button type="button" onclick="goHome()" class="flex items-center justify-center gap-2 text-left group focus:outline-none min-w-0">
         <div class="h-10 w-12 rounded-xl bg-white flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
           <svg class="w-full h-full" viewBox="0 0 120 104" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Логотип СПЕЦТРЕСТ 35">
             <rect x="3" y="3" width="114" height="98" rx="10" fill="#FFFFFF" stroke="#00B51A" stroke-width="5"/>
@@ -400,8 +411,8 @@
         </div>
       </button>
 
-      <!-- Правая зона: компактная кнопка статуса (верхнее слово, замок, нижнее слово) -->
-      <div class="flex items-center justify-end shrink-0">
+      <!-- Правая колонка: компактная кнопка статуса (верхнее слово, замок, нижнее слово) -->
+      <div class="flex items-center justify-end min-w-0">
         <button type="button" id="authStatusBtn" onclick="openPinSettings()" class="status-stack-btn" aria-label="Статус доступа">
           <span id="lockTopWord">Только</span>
           <span id="lockIcon"></span>
@@ -704,6 +715,16 @@
       return SECTION_ICONS.find(i => i.id === normalized) || SECTION_ICONS[0];
     }
 
+    function setHeaderBackVisible(visible) {
+      const btn = document.getElementById('headerBackBtn');
+      if (!btn) return;
+      if (visible) {
+        btn.classList.remove('invisible-slot');
+      } else {
+        btn.classList.add('invisible-slot');
+      }
+    }
+
     // --- Поддержка свайпа вправо для перехода «Назад» на телефоне ---
     function initSwipeBackGesture() {
       let touchStartX = 0;
@@ -983,13 +1004,12 @@
     // --- Рендеринг интерфейса ---
     function render() {
       const mainContent = document.getElementById('mainContent');
-      const headerBackBtn = document.getElementById('headerBackBtn');
       const viewTitle = document.getElementById('viewTitle');
       const viewCount = document.getElementById('viewCount');
       const fabTooltip = document.getElementById('fabTooltip');
 
       if (searchQuery.length > 0) {
-        headerBackBtn.classList.remove('hidden');
+        setHeaderBackVisible(true);
         const q = searchQuery.toLowerCase();
         const matchedFiles = filesMeta.filter(f =>
           f.name.toLowerCase().includes(q) || f.ext.toLowerCase().includes(q)
@@ -1012,7 +1032,7 @@
       }
 
       if (!currentSectionId) {
-        headerBackBtn.classList.add('hidden');
+        setHeaderBackVisible(false);
         viewTitle.textContent = 'Разделы';
         viewCount.textContent = `${sections.length}`;
         fabTooltip.textContent = 'Добавить раздел';
@@ -1091,7 +1111,7 @@
         return;
       }
 
-      headerBackBtn.classList.remove('hidden');
+      setHeaderBackVisible(true);
       const sectionFiles = filesMeta.filter(f => f.sectionId === currentSectionId);
       viewTitle.textContent = section.name;
       viewCount.textContent = pluralFiles(sectionFiles.length);
