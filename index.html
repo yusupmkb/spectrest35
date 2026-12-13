@@ -177,6 +177,51 @@
       }
     }
 
+    /* Кнопка Назад в шапке слева в стиле мессенджеров */
+    .header-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 8px 6px 2px;
+      border-radius: 10px;
+      color: var(--ral-6038);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .header-back-btn:hover {
+      background-color: var(--ral-6018-light);
+    }
+    .header-back-btn:active {
+      transform: scale(0.95);
+    }
+    .header-back-btn.hidden {
+      display: none;
+    }
+
+    /* Компактная двухстрочная кнопка статуса с замком посередине */
+    .status-stack-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background-color: #f9fafb;
+      color: #374151;
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.05;
+      min-width: 58px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .status-stack-btn:hover {
+      background-color: #f3f4f6;
+    }
+
     /* Индикатор свайпа назад слева */
     .swipe-back-indicator {
       position: fixed;
@@ -239,38 +284,6 @@
     }
     .fab-btn:hover + .fab-tooltip {
       opacity: 1;
-    }
-
-    /* Полукруглая плавающая кнопка Назад слева внизу в цвет RAL 6038 */
-    .fab-back-btn {
-      position: fixed;
-      bottom: 22px;
-      left: 22px;
-      height: 52px;
-      padding: 0 22px 0 18px;
-      border-radius: 9999px;
-      background-color: var(--ral-6038);
-      color: #ffffff;
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-size: 15px;
-      font-weight: 700;
-      box-shadow: 0 8px 22px rgba(0, 181, 26, 0.38);
-      z-index: 40;
-      transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .fab-back-btn:hover {
-      background-color: var(--ral-6038-hover);
-      transform: scale(1.04);
-    }
-    .fab-back-btn:active {
-      transform: scale(0.95);
-    }
-    .fab-back-btn.hidden {
-      display: none;
     }
 
     /* Закреплённая круглая кнопка X закрытия файла слева вверху */
@@ -350,9 +363,20 @@
 
   <!-- ==================== ШАПКА (ЗАКРЕПЛЕНА СВЕРХУ) ==================== -->
   <header class="bg-white border-b-2 border-[#00B51A] sticky top-0 z-30 shadow-xs">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <button type="button" onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
-        <div class="h-12 w-14 rounded-xl bg-white flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <!-- Левая колонка: кнопка Назад в стиле мессенджеров -->
+      <div class="flex items-center justify-start min-w-0">
+        <button type="button" id="headerBackBtn" onclick="handleHeaderBack()" class="header-back-btn hidden" aria-label="Назад">
+          <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          <span>Назад</span>
+        </button>
+      </div>
+
+      <!-- Центральная колонка: логотип и название по центру -->
+      <button type="button" onclick="goHome()" class="flex items-center justify-center gap-2.5 text-left group focus:outline-none">
+        <div class="h-11 w-13 rounded-xl bg-white flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
           <svg class="w-full h-full" viewBox="0 0 120 104" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Логотип СПЕЦТРЕСТ 35">
             <rect x="3" y="3" width="114" height="98" rx="10" fill="#FFFFFF" stroke="#00B51A" stroke-width="5"/>
             <polygon points="15,31 60,11 105,31 100.5,40.5 60,22.5 19.5,40.5" fill="#00B51A"/>
@@ -363,19 +387,23 @@
           </svg>
         </div>
         <div>
-          <div class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#00B51A] leading-none">
+          <div class="text-lg sm:text-xl font-extrabold tracking-tight text-[#00B51A] leading-none whitespace-nowrap">
             СПЕЦТРЕСТ35
           </div>
-          <div class="text-[10px] sm:text-[11px] text-gray-500 font-medium mt-0.5 whitespace-nowrap">
+          <div class="text-[9.5px] sm:text-[10.5px] text-gray-500 font-medium mt-0.5 whitespace-nowrap">
             Документация объекта Setl
           </div>
         </div>
       </button>
 
-      <button type="button" id="authStatusBtn" onclick="openPinSettings()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-xs font-medium text-gray-700 transition">
-        <span id="lockIcon"></span>
-        <span id="lockText">Только просмотр</span>
-      </button>
+      <!-- Правая колонка: компактная кнопка статуса (верхнее слово, замок, нижнее слово) -->
+      <div class="flex items-center justify-end">
+        <button type="button" id="authStatusBtn" onclick="openPinSettings()" class="status-stack-btn" aria-label="Статус доступа">
+          <span id="lockTopWord">Только</span>
+          <span id="lockIcon"></span>
+          <span id="lockBottomWord">просмотр</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -434,14 +462,6 @@
     </div>
 
   </main>
-
-  <!-- ==================== ПЛАВАЮЩАЯ КНОПКА НАЗАД СЛЕВА ВНИЗУ ==================== -->
-  <button type="button" id="fabBackBtn" onclick="handleFloatingBack()" class="fab-back-btn hidden" aria-label="Назад">
-    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m15 18-6-6 6-6"/>
-    </svg>
-    <span>Назад</span>
-  </button>
 
   <!-- ==================== ПЛАВАЮЩАЯ КНОПКА + СПРАВА ВНИЗУ ==================== -->
   <button type="button" id="fabAddBtn" onclick="handleFabClick()" class="fab-btn" aria-label="Добавить">
@@ -927,7 +947,7 @@
       render();
     }
 
-    function handleFloatingBack() {
+    function handleHeaderBack() {
       if (searchQuery.length > 0) {
         clearSearch();
         return;
@@ -959,13 +979,13 @@
     // --- Рендеринг интерфейса ---
     function render() {
       const mainContent = document.getElementById('mainContent');
-      const fabBackBtn = document.getElementById('fabBackBtn');
+      const headerBackBtn = document.getElementById('headerBackBtn');
       const viewTitle = document.getElementById('viewTitle');
       const viewCount = document.getElementById('viewCount');
       const fabTooltip = document.getElementById('fabTooltip');
 
       if (searchQuery.length > 0) {
-        fabBackBtn.classList.remove('hidden');
+        headerBackBtn.classList.remove('hidden');
         const q = searchQuery.toLowerCase();
         const matchedFiles = filesMeta.filter(f =>
           f.name.toLowerCase().includes(q) || f.ext.toLowerCase().includes(q)
@@ -988,7 +1008,7 @@
       }
 
       if (!currentSectionId) {
-        fabBackBtn.classList.add('hidden');
+        headerBackBtn.classList.add('hidden');
         viewTitle.textContent = 'Разделы';
         viewCount.textContent = `${sections.length}`;
         fabTooltip.textContent = 'Добавить раздел';
@@ -1067,7 +1087,7 @@
         return;
       }
 
-      fabBackBtn.classList.remove('hidden');
+      headerBackBtn.classList.remove('hidden');
       const sectionFiles = filesMeta.filter(f => f.sectionId === currentSectionId);
       viewTitle.textContent = section.name;
       viewCount.textContent = pluralFiles(sectionFiles.length);
@@ -1255,17 +1275,20 @@
     }
 
     function updateLockUI() {
+      const topWord = document.getElementById('lockTopWord');
       const icon = document.getElementById('lockIcon');
-      const text = document.getElementById('lockText');
+      const bottomWord = document.getElementById('lockBottomWord');
       const btn = document.getElementById('authStatusBtn');
       if (isUnlocked) {
-        icon.innerHTML = `<svg class="w-3.5 h-3.5 text-[#00B51A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
-        text.textContent = 'Редактирование';
-        btn.classList.add('brand-soft', 'border-[#00B51A]');
+        topWord.textContent = 'Режим';
+        icon.innerHTML = `<svg class="w-3.5 h-3.5 text-[#00B51A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
+        bottomWord.textContent = 'правки';
+        btn.classList.add('brand-soft', 'border-[#00B51A]', 'text-[#008a14]');
       } else {
-        icon.innerHTML = `<svg class="w-3.5 h-3.5 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
-        text.textContent = 'Только просмотр';
-        btn.classList.remove('brand-soft', 'border-[#00B51A]');
+        topWord.textContent = 'Только';
+        icon.innerHTML = `<svg class="w-3.5 h-3.5 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+        bottomWord.textContent = 'просмотр';
+        btn.classList.remove('brand-soft', 'border-[#00B51A]', 'text-[#008a14]');
       }
     }
 
