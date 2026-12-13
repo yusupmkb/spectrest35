@@ -11,6 +11,72 @@
   ],
   "files": [
     {
+      "id": "file-1797200731844-ejz2",
+      "sectionId": "sec-1797200625759",
+      "name": "10  - Ведомость в.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 118856,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200625759/file-1797200731844-ejz2.pdf",
+      "sha": "687569695f824ad0a2eec414bed4c7921d453398"
+    },
+    {
+      "id": "file-1797200729584-mjgm",
+      "sectionId": "sec-1797200625759",
+      "name": "11 -   Ведомость.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 105991,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200625759/file-1797200729584-mjgm.pdf",
+      "sha": "490f047f29a14226a577cf5829f96b174d53d527"
+    },
+    {
+      "id": "file-1797200727315-okpf",
+      "sectionId": "sec-1797200625759",
+      "name": "14 - Отдел. план тех. эт. отм. -5.400.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 329511,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200625759/file-1797200727315-okpf.pdf",
+      "sha": "b17ffec1dc9b2df5b48d70ae206b161f120acd77"
+    },
+    {
+      "id": "file-1797200725010-paq7",
+      "sectionId": "sec-1797200625759",
+      "name": "16 -  Отделочный.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 243766,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200625759/file-1797200725010-paq7.pdf",
+      "sha": "d5b6df3752e77c8bf79f2703bded65289d43b154"
+    },
+    {
+      "id": "file-1797200722305-bjoo",
+      "sectionId": "sec-1797200625759",
+      "name": "17 - Кладочный п.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 593160,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200625759/file-1797200722305-bjoo.pdf",
+      "sha": "251c4d22361a2e2e42565dbad6ec559313bd790e"
+    },
+    {
+      "id": "file-1797200719200-zwwp",
+      "sectionId": "sec-1797200625759",
+      "name": "18  - Отделочный.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 415100,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200625759/file-1797200719200-zwwp.pdf",
+      "sha": "aee18aa380e0a44f4b83076175a183026f54b297"
+    },
+    {
       "id": "file-1797200692007-qv27",
       "sectionId": "sec-1797200625759",
       "name": "19 -  Кладочный п.pdf",
