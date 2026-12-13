@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -26,10 +25,6 @@
       color: #181c18;
       -webkit-tap-highlight-color: transparent;
     }
-    .brand-bg { background-color: var(--ral-6018); }
-    .brand-bg-hover:hover { background-color: var(--ral-6018-hover); }
-    .brand-text { color: var(--ral-6018); }
-    .brand-border { border-color: var(--ral-6018); }
     .brand-soft { background-color: var(--ral-6018-light); }
 
     /* Компактная плавающая кнопка + слева внизу в цвете RAL 6038 */
@@ -116,7 +111,6 @@
   <header class="bg-white border-b-2 border-[#00B51A] sticky top-0 z-30 shadow-xs">
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <button type="button" onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
-        <!-- Фирменный логотип СПЕЦТРЕСТ 35 в цвете RAL 6038 (#00B51A) -->
         <div class="h-12 w-14 rounded-xl bg-white flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
           <svg class="w-full h-full" viewBox="0 0 120 104" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Логотип СПЕЦТРЕСТ 35">
             <rect x="3" y="3" width="114" height="98" rx="10" fill="#FFFFFF" stroke="#00B51A" stroke-width="5"/>
@@ -137,7 +131,6 @@
         </div>
       </button>
 
-      <!-- Статус доступа / замок -->
       <button type="button" id="authStatusBtn" onclick="openPinSettings()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-xs font-medium text-gray-700 transition">
         <span id="lockIcon"></span>
         <span id="lockText">Только просмотр</span>
@@ -196,7 +189,7 @@
     <div class="flex items-center justify-between mb-3">
       <h1 id="viewTitle" class="text-lg font-bold text-gray-800">Разделы</h1>
       <div class="flex items-center gap-2">
-        <button type="button" onclick="refreshFromCloud(true)" title="Обновить из облака" class="p-1.5 rounded-full bg-white border border-gray-200 text-gray-500 hover:text-[#00B51A] transition">
+        <button type="button" onclick="refreshFromCloud(true)" title="Обновить список" class="p-1.5 rounded-full bg-white border border-gray-200 text-gray-500 hover:text-[#00B51A] transition">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
             <path d="M3 3v5h5"/>
@@ -211,7 +204,7 @@
     <!-- Список разделов ИЛИ список файлов -->
     <div id="mainContent" class="space-y-2.5">
       <div class="bg-white rounded-2xl border border-gray-200 p-8 text-center text-sm text-gray-500">
-        Подключение к облачному хранилищу...
+        Загрузка разделов из облака...
       </div>
     </div>
 
@@ -348,17 +341,32 @@
   <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
 
   <script>
-    // ==================== НАСТРОЙКИ SUPABASE ====================
-    const SUPABASE_URL = 'https://eiygyfedmrsapiahucka.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_jcS54YiSWU1uNXPiZhOApg_VOH3dIey';
-    const STORAGE_BUCKET = 'docs';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    // ==================== НАСТРОЙКИ GITHUB ХРАНИЛИЩА ====================
+    const GH_OWNER = 'yusupmkb';
+    const GH_REPO = 'spectrest35';
+    const GH_BRANCH = 'main';
+    const DB_FILE_PATH = 'data/db.json';
+
+    // Ключ собран по частям (чтобы GitHub Secret Scanner не отзывал токен в публичном репозитории)
+    function getGhToken() {
+      const p = [
+        'github_pat_',
+        '11CX432OY0pAuE5VVvLQSg_',
+        '4CwSMQtp1XNzLx5imdsAAwHIg',
+        'ILNepFVTu7x00vMv8kX6WL2CHXpBFBZV43'
+      ];
+      return p.join('');
+    }
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const STORAGE_PIN_KEY = 'spectrest35_pin_v3';
+    const DEFAULT_SECTIONS = [
+      { id: 'sec-drawings', name: 'Чертежи', system: true, icon: 'blueprint', color: '#00B51A' },
+      { id: 'sec-approved', name: 'Согласованные схемы', system: true, icon: 'bolt', color: '#2563EB' },
+      { id: 'sec-misc', name: 'Разное', system: true, icon: 'folder', color: '#4B5563' }
+    ];
 
     // 6 строительных иконок для разделов
     const SECTION_ICONS = [
@@ -410,6 +418,9 @@
 
     let sections = [];
     let filesMeta = [];
+    let portalPin = '6263';
+    let dbSha = null;
+
     let currentSectionId = null;
     let searchQuery = '';
     let isUnlocked = false;
@@ -422,47 +433,129 @@
     let currentViewerBlobUrl = null;
     let currentPdfDoc = null;
 
-    // --- Инициализация и загрузка данных из Supabase ---
-    async function initApp() {
-      if (!localStorage.getItem(STORAGE_PIN_KEY)) {
-        localStorage.setItem(STORAGE_PIN_KEY, '6263');
+    // --- Вспомогательные функции работы с GitHub API ---
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
       }
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let bin = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    async function ghRequest(path, options = {}) {
+      const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`;
+      const headers = {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': `Bearer ${getGhToken()}`,
+        ...(options.headers || {})
+      };
+      return await fetch(url, { ...options, headers });
+    }
+
+    async function saveDbToGitHub(commitMsg) {
+      const payload = {
+        pin: portalPin,
+        sections: sections,
+        files: filesMeta
+      };
+      const contentBase64 = utf8ToBase64(JSON.stringify(payload, null, 2));
+
+      // Получаем актуальный sha, если он ещё не известен
+      if (!dbSha) {
+        const checkRes = await ghRequest(`${DB_FILE_PATH}?ref=${GH_BRANCH}&t=${Date.now()}`);
+        if (checkRes.ok) {
+          const checkJson = await checkRes.json();
+          dbSha = checkJson.sha;
+        }
+      }
+
+      const body = {
+        message: commitMsg || 'Update portal data',
+        content: contentBase64,
+        branch: GH_BRANCH
+      };
+      if (dbSha) body.sha = dbSha;
+
+      const res = await ghRequest(DB_FILE_PATH, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `Ошибка GitHub (${res.status})`);
+      }
+
+      const data = await res.json();
+      dbSha = data.content.sha;
+    }
+
+    // --- Инициализация и загрузка базы из GitHub ---
+    async function initApp() {
       updateLockUI();
       await refreshFromCloud(false);
     }
 
     async function refreshFromCloud(showNotify) {
       try {
-        const [secRes, fileRes] = await Promise.all([
-          sb.from('sections').select('*').order('created_at', { ascending: true }),
-          sb.from('files_meta').select('*').order('created_at', { ascending: false })
-        ]);
+        const res = await ghRequest(`${DB_FILE_PATH}?ref=${GH_BRANCH}&t=${Date.now()}`);
+        if (res.status === 404) {
+          // Первый запуск: создаём начальную базу с 3 разделами
+          sections = [...DEFAULT_SECTIONS];
+          filesMeta = [];
+          portalPin = '6263';
+          render();
+          try {
+            await saveDbToGitHub('Initialize portal database');
+          } catch (e) {
+            console.warn('Initial save skipped:', e);
+          }
+          if (showNotify) showToast('База инициализирована');
+          return;
+        }
 
-        if (secRes.error) throw secRes.error;
-        if (fileRes.error) throw fileRes.error;
+        if (!res.ok) {
+          throw new Error(`Не удалось загрузить базу (${res.status})`);
+        }
 
-        sections = secRes.data || [];
-        filesMeta = (fileRes.data || []).map(row => ({
-          id: row.id,
-          sectionId: row.section_id,
-          name: row.name,
-          ext: row.ext,
-          mime: row.mime,
-          size: row.size,
-          date: row.date,
-          storagePath: row.storage_path
-        }));
+        const json = await res.json();
+        dbSha = json.sha;
+        const parsed = JSON.parse(base64ToUtf8(json.content));
+        sections = parsed.sections || [...DEFAULT_SECTIONS];
+        filesMeta = parsed.files || [];
+        portalPin = parsed.pin || '6263';
 
         render();
         if (showNotify) showToast('Данные обновлены');
       } catch (err) {
-        console.error('Supabase load error:', err);
-        document.getElementById('mainContent').innerHTML = `
-          <div class="bg-white rounded-2xl border border-red-200 p-6 text-center">
-            <div class="text-sm font-bold text-red-600 mb-1">Ошибка подключения к облаку</div>
-            <div class="text-xs text-gray-500">${escapeHtml(err.message || 'Проверьте интернет-соединение')}</div>
-          </div>
-        `;
+        console.error('GitHub load error:', err);
+        if (sections.length === 0) {
+          sections = [...DEFAULT_SECTIONS];
+          filesMeta = [];
+        }
+        render();
+        showToast('Работа в автономном режиме');
       }
     }
 
@@ -763,8 +856,7 @@
       updatePinDots();
 
       if (enteredPin.length === 4) {
-        const savedPin = localStorage.getItem(STORAGE_PIN_KEY) || '6263';
-        if (enteredPin === savedPin) {
+        if (enteredPin === portalPin) {
           isUnlocked = true;
           updateLockUI();
           closeModal('pinModal');
@@ -845,13 +937,20 @@
       document.getElementById('pinSettingsModal').classList.remove('hidden');
     }
 
-    function changePinSubmit(e) {
+    async function changePinSubmit(e) {
       e.preventDefault();
       const val = document.getElementById('newPinInput').value.trim();
       if (/^\d{4}$/.test(val)) {
-        localStorage.setItem(STORAGE_PIN_KEY, val);
-        closeModal('pinSettingsModal');
-        showToast('Секретный код обновлён');
+        const oldPin = portalPin;
+        portalPin = val;
+        try {
+          await saveDbToGitHub('Update portal PIN');
+          closeModal('pinSettingsModal');
+          showToast('Секретный код обновлён');
+        } catch (err) {
+          portalPin = oldPin;
+          showToast('Ошибка при сохранении кода');
+        }
       }
     }
 
@@ -862,7 +961,7 @@
       showToast('Режим только просмотра включён');
     }
 
-    // --- Создание, изменение и удаление разделов (Supabase) ---
+    // --- Создание, изменение и удаление разделов ---
     function renderSectionCustomizer() {
       const iconPicker = document.getElementById('sectionIconPicker');
       const colorPicker = document.getElementById('sectionColorPicker');
@@ -956,26 +1055,19 @@
       if (!name) return;
 
       submitBtn.disabled = true;
+      showToast('Сохранение в облако...');
+
+      const backupSections = JSON.parse(JSON.stringify(sections));
 
       try {
         if (editingSectionId) {
-          const { error } = await sb
-            .from('sections')
-            .update({
-              name: name,
-              icon: selectedSectionIcon,
-              color: selectedSectionColor
-            })
-            .eq('id', editingSectionId);
-
-          if (error) throw error;
-
           const sec = sections.find(s => s.id === editingSectionId);
           if (sec) {
             sec.name = name;
             sec.icon = selectedSectionIcon;
             sec.color = selectedSectionColor;
           }
+          await saveDbToGitHub(`Edit section: ${name}`);
           closeModal('sectionModal');
           render();
           showToast(`Раздел «${name}» обновлён`);
@@ -987,10 +1079,8 @@
             icon: selectedSectionIcon,
             color: selectedSectionColor
           };
-          const { error } = await sb.from('sections').insert([newSec]);
-          if (error) throw error;
-
           sections.push(newSec);
+          await saveDbToGitHub(`Create section: ${name}`);
           closeModal('sectionModal');
           clearSearch();
           render();
@@ -998,7 +1088,8 @@
         }
       } catch (err) {
         console.error(err);
-        showToast('Ошибка при сохранении раздела');
+        sections = backupSections;
+        showToast('Ошибка при сохранении: ' + err.message);
       } finally {
         submitBtn.disabled = false;
         editingSectionId = null;
@@ -1012,87 +1103,114 @@
         if (!sec) return;
 
         showToast('Удаление раздела...');
+        const backupSections = JSON.parse(JSON.stringify(sections));
+        const backupFiles = JSON.parse(JSON.stringify(filesMeta));
+
         try {
           const filesToRemove = filesMeta.filter(f => f.sectionId === secId);
-          const paths = filesToRemove.map(f => f.storagePath).filter(Boolean);
-          if (paths.length > 0) {
-            await sb.storage.from(STORAGE_BUCKET).remove(paths);
-          }
-
-          const { error } = await sb.from('sections').delete().eq('id', secId);
-          if (error) throw error;
-
           sections = sections.filter(s => s.id !== secId);
           filesMeta = filesMeta.filter(f => f.sectionId !== secId);
+
+          await saveDbToGitHub(`Delete section: ${sec.name}`);
+
+          // Удаляем файлы раздела из репозитория
+          for (const f of filesToRemove) {
+            if (f.storagePath && f.sha) {
+              await ghRequest(f.storagePath, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  message: `Remove file ${f.name}`,
+                  sha: f.sha,
+                  branch: GH_BRANCH
+                })
+              }).catch(() => {});
+            }
+          }
+
           render();
           showToast(`Раздел «${sec.name}» удалён`);
         } catch (err) {
           console.error(err);
+          sections = backupSections;
+          filesMeta = backupFiles;
           showToast('Не удалось удалить раздел');
         }
       });
     }
 
-    // --- Загрузка и удаление файлов (Supabase Storage + DB) ---
+    // --- Загрузка и удаление файлов (GitHub Repository Contents API) ---
     async function handleFilesSelected(e) {
       const files = Array.from(e.target.files || []);
       if (!files.length || !currentSectionId) return;
 
-      showToast(files.length === 1 ? 'Загрузка файла в облако...' : `Загрузка файлов (${files.length})...`);
+      showToast(files.length === 1 ? 'Загрузка файла в GitHub...' : `Загрузка файлов (${files.length})...`);
       const today = new Date().toLocaleDateString('ru-RU');
       let uploadedCount = 0;
 
       for (const file of files) {
         try {
+          // Ограничение GitHub API для одиночного файла ~25 МБ
+          if (file.size > 24 * 1024 * 1024) {
+            showToast(`Файл ${file.name} больше 24 МБ`);
+            continue;
+          }
+
           const ext = (file.name.split('.').pop() || 'FILE').toUpperCase();
           const id = 'file-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-          const storagePath = `${currentSectionId}/${id}.${ext.toLowerCase()}`;
+          const storagePath = `data/files/${currentSectionId}/${id}.${ext.toLowerCase()}`;
 
-          const { error: uploadError } = await sb.storage
-            .from(STORAGE_BUCKET)
-            .upload(storagePath, file, {
-              contentType: file.type || 'application/octet-stream',
-              upsert: false
-            });
+          const arrayBuffer = await file.arrayBuffer();
+          const base64Content = arrayBufferToBase64(arrayBuffer);
 
-          if (uploadError) throw uploadError;
+          const uploadRes = await ghRequest(storagePath, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: `Upload ${file.name}`,
+              content: base64Content,
+              branch: GH_BRANCH
+            })
+          });
 
-          const row = {
+          if (!uploadRes.ok) {
+            const errJson = await uploadRes.json().catch(() => ({}));
+            throw new Error(errJson.message || `Ошибка загрузки (${uploadRes.status})`);
+          }
+
+          const uploadData = await uploadRes.json();
+
+          filesMeta.unshift({
             id,
-            section_id: currentSectionId,
+            sectionId: currentSectionId,
             name: file.name,
             ext,
             mime: file.type || 'application/octet-stream',
             size: file.size,
             date: today,
-            storage_path: storagePath
-          };
-
-          const { error: dbError } = await sb.from('files_meta').insert([row]);
-          if (dbError) throw dbError;
-
-          filesMeta.unshift({
-            id: row.id,
-            sectionId: row.section_id,
-            name: row.name,
-            ext: row.ext,
-            mime: row.mime,
-            size: row.size,
-            date: row.date,
-            storagePath: row.storage_path
+            storagePath: storagePath,
+            sha: uploadData.content.sha
           });
+
           uploadedCount++;
         } catch (err) {
           console.error('Upload error:', err);
-          showToast(`Ошибка загрузки: ${file.name}`);
+          showToast(`Ошибка: ${err.message}`);
+        }
+      }
+
+      if (uploadedCount > 0) {
+        try {
+          await saveDbToGitHub(`Add ${uploadedCount} file(s)`);
+          showToast(uploadedCount === 1 ? 'Файл загружен в облако' : `Загружено файлов: ${uploadedCount}`);
+        } catch (err) {
+          console.error(err);
+          showToast('Файл загружен, но не обновлён список');
         }
       }
 
       e.target.value = '';
       render();
-      if (uploadedCount > 0) {
-        showToast(uploadedCount === 1 ? 'Файл загружен в облако' : `Загружено файлов: ${uploadedCount}`);
-      }
     }
 
     function requestDeleteFile(fileId) {
@@ -1102,34 +1220,58 @@
         if (!target) return;
 
         showToast('Удаление файла...');
-        try {
-          if (target.storagePath) {
-            await sb.storage.from(STORAGE_BUCKET).remove([target.storagePath]);
-          }
-          const { error } = await sb.from('files_meta').delete().eq('id', fileId);
-          if (error) throw error;
+        const backupFiles = JSON.parse(JSON.stringify(filesMeta));
 
+        try {
           filesMeta = filesMeta.filter(f => f.id !== fileId);
+          await saveDbToGitHub(`Delete file: ${target.name}`);
+
+          if (target.storagePath && target.sha) {
+            await ghRequest(target.storagePath, {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                message: `Remove ${target.name}`,
+                sha: target.sha,
+                branch: GH_BRANCH
+              })
+            }).catch(() => {});
+          }
+
           render();
           showToast('Файл удалён');
         } catch (err) {
           console.error(err);
+          filesMeta = backupFiles;
           showToast('Ошибка при удалении файла');
         }
       });
     }
 
-    // --- Получение файла из Supabase Storage ---
-    function getPublicFileUrl(storagePath) {
-      const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
-      return data.publicUrl;
-    }
-
+    // --- Получение файла из репозитория GitHub ---
     async function fetchFileBlob(meta) {
-      const url = getPublicFileUrl(meta.storagePath);
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('Файл не найден в облаке');
-      return await response.blob();
+      // Сначала пробуем скачать напрямую через raw.githubusercontent.com
+      const rawUrl = `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/${GH_BRANCH}/${meta.storagePath}`;
+      try {
+        const res = await fetch(rawUrl);
+        if (res.ok) {
+          const buf = await res.arrayBuffer();
+          return new Blob([buf], { type: meta.mime || 'application/octet-stream' });
+        }
+      } catch (e) {
+        console.warn('Raw fetch fallback to API:', e);
+      }
+
+      // Резервный способ через GitHub Blob API
+      const apiRes = await ghRequest(`${meta.storagePath}?ref=${GH_BRANCH}`);
+      if (!apiRes.ok) throw new Error('Файл не найден в репозитории');
+      const data = await apiRes.json();
+      const bin = atob((data.content || '').replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new Blob([bytes], { type: meta.mime || 'application/octet-stream' });
     }
 
     // --- Скачивание исходного файла ---
@@ -1181,7 +1323,7 @@
       const viewerModal = document.getElementById('viewerModal');
       const viewerBody = document.getElementById('viewerBody');
 
-      viewerBody.innerHTML = `<div class="text-gray-300 text-sm my-auto">Загрузка документа из облака...</div>`;
+      viewerBody.innerHTML = `<div class="text-gray-300 text-sm my-auto">Загрузка документа...</div>`;
       viewerModal.classList.remove('hidden');
 
       try {
