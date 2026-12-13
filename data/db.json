@@ -14,6 +14,13 @@
       "system": true,
       "icon": "bolt",
       "color": "#2563EB"
+    },
+    {
+      "id": "sec-1797197807772",
+      "name": "Ггг",
+      "system": false,
+      "icon": "building",
+      "color": "#7C3AED"
     }
   ],
   "files": [
