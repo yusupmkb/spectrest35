@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>СПЕЦТРЕСТ35 — Строительная документация</title>
 
   <!-- Настройки иконки и веб-приложения для iPhone / iPad (iOS) -->
@@ -171,6 +171,12 @@
     }
     .brand-soft { background-color: var(--ral-6018-light); }
 
+    @media (hover: hover) and (pointer: fine) {
+      .file-open-btn:hover .file-open-title {
+        color: var(--ral-6038);
+      }
+    }
+
     /* Индикатор свайпа назад слева */
     .swipe-back-indicator {
       position: fixed;
@@ -194,7 +200,7 @@
     /* Компактная плавающая кнопка + справа внизу в цвете RAL 6038 */
     .fab-btn {
       position: fixed;
-      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      bottom: 22px;
       right: 22px;
       width: 52px;
       height: 52px;
@@ -217,7 +223,7 @@
     }
     .fab-tooltip {
       position: fixed;
-      bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+      bottom: 30px;
       right: 84px;
       background: #1f2421;
       color: #fff;
@@ -238,7 +244,7 @@
     /* Полукруглая плавающая кнопка Назад слева внизу в цвет RAL 6038 */
     .fab-back-btn {
       position: fixed;
-      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      bottom: 22px;
       left: 22px;
       height: 52px;
       padding: 0 22px 0 18px;
@@ -264,38 +270,6 @@
       transform: scale(0.95);
     }
     .fab-back-btn.hidden {
-      display: none;
-    }
-
-    /* Всегда закреплённая круглая кнопка X закрытия файла справа сверху */
-    .viewer-close-btn {
-      position: fixed;
-      top: calc(16px + env(safe-area-inset-top, 0px));
-      right: calc(16px + env(safe-area-inset-right, 0px));
-      width: 48px;
-      height: 48px;
-      border-radius: 9999px;
-      background-color: rgba(17, 24, 39, 0.9);
-      color: #ffffff;
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 10000;
-      cursor: pointer;
-      transition: transform 0.15s ease, background-color 0.15s ease;
-    }
-    .viewer-close-btn:hover {
-      background-color: rgba(31, 41, 55, 0.98);
-      transform: scale(1.05);
-    }
-    .viewer-close-btn:active {
-      transform: scale(0.94);
-    }
-    .viewer-close-btn.hidden {
       display: none;
     }
 
@@ -548,22 +522,19 @@
     </div>
   </div>
 
-  <!-- ==================== ВСЕГДА ЗАКРЕПЛЁННАЯ КРУГЛАЯ КНОПКА X ЗАКРЫТИЯ ФАЙЛА СПРАВА СВЕРХУ ==================== -->
-  <button
-    type="button"
-    id="viewerCloseBtn"
-    onclick="closeViewer()"
-    aria-label="Закрыть документ"
-    title="Закрыть документ"
-    class="viewer-close-btn hidden"
-  >
-    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-      <path d="M18 6 6 18M6 6l12 12"/>
-    </svg>
-  </button>
-
   <!-- ==================== ПОЛНОЭКРАННЫЙ ПРОСМОТРЩИК ДОКУМЕНТОВ ==================== -->
   <div id="viewerModal" class="hidden fixed inset-0 w-screen h-screen bg-gray-950 z-50 overflow-hidden">
+    <button
+      type="button"
+      onclick="closeViewer()"
+      aria-label="Закрыть документ"
+      title="Закрыть"
+      class="fixed top-4 right-4 z-50 w-11 h-11 rounded-full bg-gray-900/85 hover:bg-gray-800 active:scale-95 text-white border border-white/20 shadow-xl backdrop-blur-xs flex items-center justify-center transition"
+    >
+      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
     <div id="viewerBody" class="w-full h-full overflow-auto flex flex-col items-center justify-start p-0"></div>
   </div>
 
@@ -590,6 +561,12 @@
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // Определение iPhone / iPad для нативного векторного просмотра PDF в высоком качестве
+    function isIOSDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     }
 
     const DEFAULT_SECTIONS = [
@@ -1084,12 +1061,12 @@
 
       return `
         <div class="bg-white rounded-2xl border border-gray-200 hover:border-gray-300 shadow-2xs p-3.5 flex items-center justify-between gap-2.5 transition">
-          <button type="button" onclick="viewFile('${file.id}')" class="flex items-center gap-3 min-w-0 flex-1 text-left group">
+          <button type="button" onclick="viewFile('${file.id}')" class="file-open-btn flex items-center gap-3 min-w-0 flex-1 text-left focus:outline-none">
             <div class="w-11 h-11 rounded-xl ${badgeStyle} flex items-center justify-center font-extrabold text-xs shrink-0 tracking-tight">
               ${escapeHtml(file.ext)}
             </div>
             <div class="min-w-0 flex-1">
-              <div class="font-semibold text-gray-900 text-sm sm:text-[15px] truncate group-hover:text-[#00B51A] transition">
+              <div class="file-open-title font-semibold text-gray-900 text-sm sm:text-[15px] truncate transition">
                 ${escapeHtml(file.name)}
               </div>
               <div class="text-xs text-gray-500 flex items-center gap-2 mt-0.5 flex-wrap">
@@ -1658,12 +1635,39 @@
       }
     }
 
-    // --- Встроенный просмотрщик документов (включая PDF с закреплённой кнопкой X) ---
+    // --- Встроенный просмотрщик документов ---
     async function viewFile(fileId) {
       const meta = filesMeta.find(f => f.id === fileId);
       if (!meta) return;
 
       const ext = meta.ext.toUpperCase();
+
+      // На iPhone / iPad открываем PDF сразу в нативном векторном просмотрщике Apple (максимальная чёткость при зуме)
+      if (ext === 'PDF' && isIOSDevice()) {
+        try {
+          showToast('Открытие чертежа в высоком качестве...');
+          if (currentViewerBlobUrl) {
+            URL.revokeObjectURL(currentViewerBlobUrl);
+            currentViewerBlobUrl = null;
+          }
+          const pdfBlob = await fetchFileBlob(meta, false);
+          currentViewerBlobUrl = URL.createObjectURL(pdfBlob);
+
+          const link = document.createElement('a');
+          link.href = currentViewerBlobUrl;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          return;
+        } catch (err) {
+          console.error('iOS PDF open error:', err);
+          showToast('Не удалось открыть PDF');
+          return;
+        }
+      }
+
       currentViewerFile = meta;
       currentPdfDoc = null;
 
@@ -1673,12 +1677,10 @@
       }
 
       const viewerModal = document.getElementById('viewerModal');
-      const viewerCloseBtn = document.getElementById('viewerCloseBtn');
       const viewerBody = document.getElementById('viewerBody');
 
       viewerBody.innerHTML = `<div class="text-gray-300 text-sm my-auto">Загрузка документа...</div>`;
       viewerModal.classList.remove('hidden');
-      viewerCloseBtn.classList.remove('hidden');
 
       try {
         const blob = await fetchFileBlob(meta, false);
@@ -1700,7 +1702,7 @@
         } else if (['TXT', 'MD', 'JSON', 'LOG'].includes(ext)) {
           const text = new TextDecoder('utf-8').decode(arrayBuffer);
           viewerBody.innerHTML = `
-            <pre class="bg-white text-gray-900 p-4 pt-20 min-h-full w-full text-xs sm:text-sm overflow-x-auto whitespace-pre-wrap">${escapeHtml(text)}</pre>
+            <pre class="bg-white text-gray-900 p-4 pt-16 min-h-full w-full text-xs sm:text-sm overflow-x-auto whitespace-pre-wrap">${escapeHtml(text)}</pre>
           `;
         } else {
           viewerBody.innerHTML = `
@@ -1781,7 +1783,7 @@
 
       let tabsHtml = '';
       if (workbook.SheetNames.length > 1) {
-        tabsHtml = `<div id="excelTabsBar" class="flex gap-1.5 mb-3 pr-14 overflow-x-auto pb-1">
+        tabsHtml = `<div id="excelTabsBar" class="flex gap-1.5 mb-3 pr-12 overflow-x-auto pb-1">
           ${workbook.SheetNames.map((name, i) => `
             <button type="button" onclick="switchExcelSheet(${i})" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${i === 0 ? 'bg-[#00B51A] text-white' : 'bg-gray-200 text-gray-700'}">
               ${escapeHtml(name)}
@@ -1792,7 +1794,7 @@
 
       window._currentWorkbook = workbook;
       container.innerHTML = `
-        <div class="bg-white p-3 pt-20 min-h-full w-full overflow-hidden">
+        <div class="bg-white p-3 pt-16 min-h-full w-full overflow-hidden">
           ${tabsHtml}
           <div id="excelTableWrap" class="excel-table overflow-x-auto">
             ${htmlTable}
@@ -1821,7 +1823,7 @@
       if (!window.mammoth) throw new Error('Mammoth library not loaded');
       const result = await mammoth.convertToHtml({ arrayBuffer });
       container.innerHTML = `
-        <div class="bg-white p-4 sm:p-8 pt-20 min-h-full w-full docx-content">
+        <div class="bg-white p-4 sm:p-8 pt-16 min-h-full w-full docx-content">
           ${result.value || '<p class="text-gray-400">Пустой документ</p>'}
         </div>
       `;
@@ -1829,7 +1831,6 @@
 
     function closeViewer() {
       document.getElementById('viewerModal').classList.add('hidden');
-      document.getElementById('viewerCloseBtn').classList.add('hidden');
       document.getElementById('viewerBody').innerHTML = '';
       currentPdfDoc = null;
       currentViewerFile = null;
