@@ -7,6 +7,13 @@
       "system": false,
       "icon": "blueprint",
       "color": "#DC2626"
+    },
+    {
+      "id": "sec-1797200799489",
+      "name": "Согласованные схемы",
+      "system": false,
+      "icon": "signature",
+      "color": "#2563EB"
     }
   ],
   "files": [
