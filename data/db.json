@@ -18,6 +18,28 @@
   ],
   "files": [
     {
+      "id": "file-1797201109249-1y12",
+      "sectionId": "sec-1797200799489",
+      "name": "Согл Схема потолка моп 3.2.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 4105062,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200799489/file-1797201109249-1y12.pdf",
+      "sha": "a3327c78f225cb84bf7cac883f13dbe2d4c1029a"
+    },
+    {
+      "id": "file-1797201105043-nq54",
+      "sectionId": "sec-1797200799489",
+      "name": "Согл Схема потолок моп 3.1.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 3827332,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200799489/file-1797201105043-nq54.pdf",
+      "sha": "c9c4659bb6704f732d80cc12e2d0ec325727c75c"
+    },
+    {
       "id": "file-1797200756151-cl5w",
       "sectionId": "sec-1797200625759",
       "name": "1 - Общие данные.pdf",
