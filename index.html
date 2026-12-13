@@ -362,6 +362,12 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
+    // Определение iPhone / iPad для нативного векторного просмотра PDF в высоком качестве
+    function isIOSDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
     const DEFAULT_SECTIONS = [
       { id: 'sec-drawings', name: 'Чертежи', system: true, icon: 'blueprint', color: '#00B51A' },
       { id: 'sec-approved', name: 'Согласованные схемы', system: true, icon: 'bolt', color: '#2563EB' },
@@ -480,7 +486,6 @@
       };
       const contentBase64 = utf8ToBase64(JSON.stringify(payload, null, 2));
 
-      // Получаем актуальный sha, если он ещё не известен
       if (!dbSha) {
         const checkRes = await ghRequest(`${DB_FILE_PATH}?ref=${GH_BRANCH}&t=${Date.now()}`);
         if (checkRes.ok) {
@@ -521,7 +526,6 @@
       try {
         const res = await ghRequest(`${DB_FILE_PATH}?ref=${GH_BRANCH}&t=${Date.now()}`);
         if (res.status === 404) {
-          // Первый запуск: создаём начальную базу с 3 разделами
           sections = [...DEFAULT_SECTIONS];
           filesMeta = [];
           portalPin = '6263';
@@ -601,7 +605,6 @@
       const viewCount = document.getElementById('viewCount');
       const fabTooltip = document.getElementById('fabTooltip');
 
-      // 1. Поиск среди всех файлов
       if (searchQuery.length > 0) {
         backBar.classList.add('hidden');
         const q = searchQuery.toLowerCase();
@@ -625,7 +628,6 @@
         return;
       }
 
-      // 2. Главный экран: список разделов
       if (!currentSectionId) {
         backBar.classList.add('hidden');
         viewTitle.textContent = 'Разделы';
@@ -666,7 +668,6 @@
                 </svg>
               </button>
 
-              <!-- Три точки у каждого раздела -->
               <div class="relative shrink-0">
                 <button type="button" onclick="toggleSectionMenu(event, '${sec.id}')" class="p-2.5 text-gray-400 hover:text-gray-700 rounded-xl hover:bg-gray-100 transition" title="Действия с разделом">
                   <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
@@ -701,7 +702,6 @@
         return;
       }
 
-      // 3. Внутри конкретного раздела: список файлов
       const section = sections.find(s => s.id === currentSectionId);
       if (!section) {
         goHome();
@@ -771,7 +771,7 @@
               type="button"
               onclick="downloadFile('${file.id}')"
               class="p-2.5 rounded-xl text-gray-600 hover:text-blue-600 hover:bg-blue-50 transition"
-              title="Скачать исходный файл"
+              title="Загрузить файл на устройство"
             >
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -1113,7 +1113,6 @@
 
           await saveDbToGitHub(`Delete section: ${sec.name}`);
 
-          // Удаляем файлы раздела из репозитория
           for (const f of filesToRemove) {
             if (f.storagePath && f.sha) {
               await ghRequest(f.storagePath, {
@@ -1150,7 +1149,6 @@
 
       for (const file of files) {
         try {
-          // Ограничение GitHub API для одиночного файла ~25 МБ
           if (file.size > 24 * 1024 * 1024) {
             showToast(`Файл ${file.name} больше 24 МБ`);
             continue;
@@ -1249,20 +1247,26 @@
     }
 
     // --- Получение файла из репозитория GitHub ---
-    async function fetchFileBlob(meta) {
-      // Сначала пробуем скачать напрямую через raw.githubusercontent.com
+    async function fetchFileBlob(meta, forceBinaryMime = false) {
+      const ext = (meta.ext || '').toUpperCase();
+      let mimeType = meta.mime || 'application/octet-stream';
+      if (forceBinaryMime) {
+        mimeType = 'application/octet-stream';
+      } else if (ext === 'PDF') {
+        mimeType = 'application/pdf';
+      }
+
       const rawUrl = `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/${GH_BRANCH}/${meta.storagePath}`;
       try {
         const res = await fetch(rawUrl);
         if (res.ok) {
           const buf = await res.arrayBuffer();
-          return new Blob([buf], { type: meta.mime || 'application/octet-stream' });
+          return new Blob([buf], { type: mimeType });
         }
       } catch (e) {
         console.warn('Raw fetch fallback to API:', e);
       }
 
-      // Резервный способ через GitHub Blob API
       const apiRes = await ghRequest(`${meta.storagePath}?ref=${GH_BRANCH}`);
       if (!apiRes.ok) throw new Error('Файл не найден в репозитории');
       const data = await apiRes.json();
@@ -1271,16 +1275,17 @@
       for (let i = 0; i < bin.length; i++) {
         bytes[i] = bin.charCodeAt(i);
       }
-      return new Blob([bytes], { type: meta.mime || 'application/octet-stream' });
+      return new Blob([bytes], { type: mimeType });
     }
 
-    // --- Скачивание исходного файла ---
+    // --- Скачивание исходного файла на устройство ---
     async function downloadFile(fileId) {
       const meta = filesMeta.find(f => f.id === fileId);
       if (!meta) return;
       try {
-        showToast('Подготовка скачивания...');
-        const blob = await fetchFileBlob(meta);
+        showToast('Загрузка файла...');
+        // Используем application/octet-stream, чтобы iPhone предлагал именно «Загрузить» файл, а не просто открывал его
+        const blob = await fetchFileBlob(meta, true);
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -1288,10 +1293,10 @@
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
       } catch (err) {
         console.error(err);
-        showToast('Не удалось скачать файл');
+        showToast('Не удалось загрузить файл');
       }
     }
 
@@ -1312,6 +1317,34 @@
       const meta = filesMeta.find(f => f.id === fileId);
       if (!meta) return;
 
+      const ext = meta.ext.toUpperCase();
+
+      // На iPhone / iPad открываем PDF сразу в нативном векторном просмотрщике Apple (максимальная чёткость при зуме)
+      if (ext === 'PDF' && isIOSDevice()) {
+        try {
+          showToast('Открытие чертежа в высоком качестве...');
+          if (currentViewerBlobUrl) {
+            URL.revokeObjectURL(currentViewerBlobUrl);
+            currentViewerBlobUrl = null;
+          }
+          const pdfBlob = await fetchFileBlob(meta, false);
+          currentViewerBlobUrl = URL.createObjectURL(pdfBlob);
+
+          const link = document.createElement('a');
+          link.href = currentViewerBlobUrl;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          return;
+        } catch (err) {
+          console.error('iOS PDF open error:', err);
+          showToast('Не удалось открыть PDF');
+          return;
+        }
+      }
+
       currentViewerFile = meta;
       currentPdfDoc = null;
 
@@ -1327,9 +1360,8 @@
       viewerModal.classList.remove('hidden');
 
       try {
-        const blob = await fetchFileBlob(meta);
+        const blob = await fetchFileBlob(meta, false);
         const arrayBuffer = await blob.arrayBuffer();
-        const ext = meta.ext.toUpperCase();
         currentViewerBlobUrl = URL.createObjectURL(blob);
 
         if (ext === 'PDF') {
@@ -1405,14 +1437,15 @@
 
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = Math.floor(viewport.width * dpr);
-        canvas.height = Math.floor(viewport.height * dpr);
+        // Повышенный коэффициент чёткости (минимум 3x) для сохранения резкости мелких линий при увеличении
+        const renderScale = Math.max(window.devicePixelRatio || 1, 3);
+        canvas.width = Math.floor(viewport.width * renderScale);
+        canvas.height = Math.floor(viewport.height * renderScale);
         canvas.style.width = '100%';
         canvas.style.height = 'auto';
         canvas.className = 'bg-white block';
 
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
         pagesWrap.appendChild(canvas);
 
         await page.render({ canvasContext: ctx, viewport }).promise;
