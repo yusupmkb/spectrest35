@@ -1,0 +1,27 @@
+{
+  "pin": "6263",
+  "sections": [
+    {
+      "id": "sec-drawings",
+      "name": "Чертежи",
+      "system": true,
+      "icon": "blueprint",
+      "color": "#00B51A"
+    },
+    {
+      "id": "sec-approved",
+      "name": "Согласованные схемы",
+      "system": true,
+      "icon": "bolt",
+      "color": "#2563EB"
+    },
+    {
+      "id": "sec-misc",
+      "name": "Разное",
+      "system": true,
+      "icon": "folder",
+      "color": "#4B5563"
+    }
+  ],
+  "files": []
+}
