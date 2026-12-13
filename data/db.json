@@ -11,6 +11,61 @@
   ],
   "files": [
     {
+      "id": "file-1797200692007-qv27",
+      "sectionId": "sec-1797200625759",
+      "name": "19 -  Кладочный п.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 632161,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200625759/file-1797200692007-qv27.pdf",
+      "sha": "5e0ef02b04be6c8f3e3af10c99789000cae767da"
+    },
+    {
+      "id": "file-1797200689546-2206",
+      "sectionId": "sec-1797200625759",
+      "name": "20 - Отделочный.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 407575,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200625759/file-1797200689546-2206.pdf",
+      "sha": "dce17274e8c4180e715fe4631a572efb205bb47d"
+    },
+    {
+      "id": "file-1797200687217-egmj",
+      "sectionId": "sec-1797200625759",
+      "name": "21 - Кладочный п.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 584706,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200625759/file-1797200687217-egmj.pdf",
+      "sha": "485604b06ed07398d19a1c2fd7933a08d8dc024c"
+    },
+    {
+      "id": "file-1797200684858-hdm6",
+      "sectionId": "sec-1797200625759",
+      "name": "22 - Отделочный.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 413715,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200625759/file-1797200684858-hdm6.pdf",
+      "sha": "56a3f364a80d893771dd9055e4af1fd6c5b2fc65"
+    },
+    {
+      "id": "file-1797200682511-b8dz",
+      "sectionId": "sec-1797200625759",
+      "name": "23 - Кладочный п.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 581914,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200625759/file-1797200682511-b8dz.pdf",
+      "sha": "f8fbf955e02908f6a1eb4bcc225012ed9bfe03ae"
+    },
+    {
       "id": "file-1797200651255-b33q",
       "sectionId": "sec-1797200625759",
       "name": "24 - Отделочный.pdf",
