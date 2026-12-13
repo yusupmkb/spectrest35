@@ -18,6 +18,28 @@
   ],
   "files": [
     {
+      "id": "file-1797201152722-2gp5",
+      "sectionId": "sec-1797200799489",
+      "name": "раскладка теплый пол 3.1.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 2444159,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200799489/file-1797201152722-2gp5.pdf",
+      "sha": "9b5b141dc773097d1d62b1671f7126d60552e038"
+    },
+    {
+      "id": "file-1797201149803-3nqq",
+      "sectionId": "sec-1797200799489",
+      "name": "раскладка теплый пол 3.2.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 2317433,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200799489/file-1797201149803-3nqq.pdf",
+      "sha": "8fd6cfd30986b90c77312527099dd64a568b3f22"
+    },
+    {
       "id": "file-1797201141177-z0uw",
       "sectionId": "sec-1797200799489",
       "name": "Согл Схема плитка моп 3.2.pdf",
