@@ -23,5 +23,17 @@
       "color": "#4B5563"
     }
   ],
-  "files": []
+  "files": [
+    {
+      "id": "file-1797195298982-lujn",
+      "sectionId": "sec-drawings",
+      "name": "26 - Отделочный.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 380246,
+      "date": "13.12.2026",
+      "storagePath": "data/files/sec-drawings/file-1797195298982-lujn.pdf",
+      "sha": "c7438060fd5b256abf6f71de0a1a815b43bac994"
+    }
+  ]
 }
