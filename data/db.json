@@ -493,5 +493,15 @@
       "storagePath": "data/files/sec-1797200625759/file-1797200643551-mgcc.pdf",
       "sha": "7e353d6832a7978012cc6b74f61bfe87163803d5"
     }
-  ]
+  ],
+  "workersListFile": {
+    "id": "workers-1797276863416",
+    "name": "Отчет по рабочим. 14.12.26.xlsx",
+    "ext": "XLSX",
+    "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "size": 13427,
+    "date": "14.12.2026",
+    "storagePath": "data/workers/workers-1797276863416.xlsx",
+    "sha": "be8d5ec0044459dc80859c2051afb1fc3f0adb75"
+  }
 }
