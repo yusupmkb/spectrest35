@@ -145,6 +145,16 @@
         console.warn('App icon generation skipped:', e);
       }
     })();
+
+    // Предварительное применение сохранённой на этом устройстве темы до отрисовки страницы
+    (function preApplyTheme() {
+      try {
+        const savedTheme = localStorage.getItem('spectrest35_device_theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark-theme');
+        }
+      } catch (e) {}
+    })();
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -168,8 +178,152 @@
       color: #181c18;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-x: none;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .brand-soft { background-color: var(--ral-6018-light); }
+
+    /* ==================== ТЁМНАЯ ТЕМА ==================== */
+    html.dark-theme body {
+      background-color: #0d1117;
+      color: #e6edf3;
+    }
+    html.dark-theme header {
+      background-color: #161b22 !important;
+      border-bottom-color: #00B51A !important;
+    }
+    html.dark-theme .bg-white {
+      background-color: #161b22 !important;
+    }
+    html.dark-theme .bg-gray-50 {
+      background-color: #1f2630 !important;
+    }
+    html.dark-theme .bg-gray-100 {
+      background-color: #212833 !important;
+    }
+    html.dark-theme .border-gray-200 {
+      border-color: #2d3540 !important;
+    }
+    html.dark-theme .border-gray-300 {
+      border-color: #3a4452 !important;
+    }
+    html.dark-theme .border-gray-100 {
+      border-color: #262e38 !important;
+    }
+    html.dark-theme .border-emerald-200 {
+      border-color: #1f4d36 !important;
+    }
+    html.dark-theme .text-gray-900 {
+      color: #f0f6fc !important;
+    }
+    html.dark-theme .text-gray-800 {
+      color: #e6edf3 !important;
+    }
+    html.dark-theme .text-gray-700 {
+      color: #c9d1d9 !important;
+    }
+    html.dark-theme .text-gray-600 {
+      color: #9ba4b0 !important;
+    }
+    html.dark-theme .text-gray-500 {
+      color: #8b949e !important;
+    }
+    html.dark-theme .text-gray-400 {
+      color: #6e7681 !important;
+    }
+    html.dark-theme input[type="text"] {
+      background-color: #161b22 !important;
+      color: #f0f6fc !important;
+      border-color: #30363d !important;
+    }
+    html.dark-theme input[type="text"]::placeholder {
+      color: #6e7681 !important;
+    }
+    html.dark-theme .status-stack-btn {
+      background-color: #212833;
+      border-color: #30363d;
+      color: #c9d1d9;
+    }
+    html.dark-theme .status-stack-btn:hover {
+      background-color: #2a3240;
+    }
+    html.dark-theme .brand-soft {
+      background-color: rgba(0, 181, 26, 0.16) !important;
+    }
+    html.dark-theme .sortable-item.is-dragging {
+      background-color: #1c222b !important;
+    }
+    html.dark-theme .excel-viewer-shell {
+      background-color: #0d1117;
+    }
+    html.dark-theme .excel-table-scroll {
+      background-color: #161b22;
+      border-color: #30363d;
+    }
+    html.dark-theme .excel-table table {
+      background-color: #161b22;
+      color: #e6edf3;
+    }
+    html.dark-theme .excel-table th,
+    html.dark-theme .excel-table td {
+      border-color: #30363d;
+    }
+    html.dark-theme .excel-table tr:nth-child(even) {
+      background-color: #1c222b;
+    }
+    html.dark-theme .excel-table tr:first-child {
+      background-color: #133120;
+      color: #7ee787;
+    }
+    html.dark-theme .docx-content {
+      background-color: #161b22 !important;
+      color: #e6edf3 !important;
+    }
+    html.dark-theme .docx-content td,
+    html.dark-theme .docx-content th {
+      border-color: #30363d;
+    }
+    html.dark-theme pre {
+      background-color: #161b22 !important;
+      color: #e6edf3 !important;
+    }
+
+    /* Маленькая кнопка переключения темы слева внизу */
+    .theme-toggle-btn {
+      position: fixed;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      left: calc(22px + env(safe-area-inset-left, 0px));
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      z-index: 40;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .theme-toggle-btn:hover {
+      border-color: var(--ral-6038);
+      color: var(--ral-6038);
+    }
+    .theme-toggle-btn:active {
+      transform: scale(0.95);
+    }
+    html.dark-theme .theme-toggle-btn {
+      background-color: #161b22;
+      color: #e6edf3;
+      border-color: #30363d;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+    html.dark-theme .theme-toggle-btn:hover {
+      border-color: var(--ral-6038);
+      color: #4ae168;
+    }
 
     /* Hover только для устройств с мышью — исключает залипание подсветки на iPhone после нажатия */
     @media (hover: hover) and (pointer: fine) {
@@ -588,6 +742,19 @@
 
   </main>
 
+  <!-- ==================== МАЛЕНЬКАЯ КНОПКА ПЕРЕКЛЮЧЕНИЯ ТЕМЫ СЛЕВА ВНИЗУ ==================== -->
+  <button
+    type="button"
+    id="themeToggleBtn"
+    onclick="toggleDeviceTheme()"
+    class="theme-toggle-btn"
+    aria-label="Переключить тему оформления"
+    title="Переключить тему на этом устройстве"
+  >
+    <span id="themeToggleIcon" class="flex items-center"></span>
+    <span id="themeToggleLabel">Светлая</span>
+  </button>
+
   <!-- ==================== ЗАКРЕПЛЁННАЯ КНОПКА + В ПРАВОМ НИЖНЕМ УГЛУ ==================== -->
   <button type="button" id="fabAddBtn" onclick="handleFabClick()" class="fab-btn" aria-label="Добавить">
     <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
@@ -748,6 +915,48 @@
   <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
 
   <script>
+    // ==================== РУЧНОЕ ПЕРЕКЛЮЧЕНИЕ ТЕМЫ (ИНДИВИДУАЛЬНО НА УСТРОЙСТВЕ) ====================
+    const DEVICE_THEME_KEY = 'spectrest35_device_theme';
+    let currentDeviceTheme = (localStorage.getItem(DEVICE_THEME_KEY) === 'dark') ? 'dark' : 'light';
+
+    function applyDeviceTheme(showNotification = false) {
+      const isDark = currentDeviceTheme === 'dark';
+      const root = document.documentElement;
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+      if (isDark) {
+        root.classList.add('dark-theme');
+        if (themeMeta) themeMeta.setAttribute('content', '#161b22');
+      } else {
+        root.classList.remove('dark-theme');
+        if (themeMeta) themeMeta.setAttribute('content', '#00B51A');
+      }
+
+      const iconEl = document.getElementById('themeToggleIcon');
+      const labelEl = document.getElementById('themeToggleLabel');
+      if (iconEl && labelEl) {
+        if (isDark) {
+          iconEl.innerHTML = `<svg class="w-3.5 h-3.5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+          labelEl.textContent = 'Тёмная';
+        } else {
+          iconEl.innerHTML = `<svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+          labelEl.textContent = 'Светлая';
+        }
+      }
+
+      if (showNotification) {
+        showToast(isDark ? 'Тёмная тема сохранена для этого устройства' : 'Светлая тема сохранена для этого устройства');
+      }
+    }
+
+    function toggleDeviceTheme() {
+      currentDeviceTheme = (currentDeviceTheme === 'dark') ? 'light' : 'dark';
+      try {
+        localStorage.setItem(DEVICE_THEME_KEY, currentDeviceTheme);
+      } catch (e) {}
+      applyDeviceTheme(true);
+    }
+
     // ==================== НАСТРОЙКИ GITHUB ХРАНИЛИЩА ====================
     const GH_OWNER = 'yusupmkb';
     const GH_REPO = 'spectrest35';
@@ -1081,6 +1290,7 @@
 
     // --- Инициализация и загрузка базы из GitHub ---
     async function initApp() {
+      applyDeviceTheme(false);
       initSwipeBackGesture();
       updateLockUI();
       await refreshFromCloud(false);
