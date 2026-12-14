@@ -179,6 +179,9 @@
       .section-card:hover {
         border-color: var(--ral-6038);
       }
+      .workers-card:hover {
+        border-color: var(--ral-6038);
+      }
       .action-view-btn:hover {
         color: var(--ral-6038);
         background-color: var(--ral-6018-light);
@@ -201,7 +204,7 @@
       gap: 6px;
     }
 
-    /* Закреплённая кнопка Назад вверху слева в цвете кнопки + (высота ~в 2 раза больше, длина чуть больше) */
+    /* Закреплённая кнопка Назад вверху слева в цвете кнопки + */
     .header-back-btn {
       display: inline-flex;
       align-items: center;
@@ -349,6 +352,36 @@
       display: none;
     }
 
+    /* Кнопка замены файла внутри просмотрщика «Списки рабочих» */
+    .viewer-replace-btn {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top, 0px));
+      right: calc(16px + env(safe-area-inset-right, 0px));
+      height: 46px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      background-color: var(--ral-6038);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 181, 26, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 10000;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .viewer-replace-btn:hover {
+      background-color: var(--ral-6038-hover);
+    }
+    .viewer-replace-btn:active {
+      transform: scale(0.95);
+    }
+    .viewer-replace-btn.hidden {
+      display: none;
+    }
+
     /* Оформление таблиц Excel во встроенном просмотрщике */
     .excel-table table {
       border-collapse: collapse;
@@ -492,6 +525,9 @@
       </div>
     </div>
 
+    <!-- Специальная кнопка «Списки рабочих» чуть ниже разделов -->
+    <div id="workersListContainer" class="mt-6"></div>
+
   </main>
 
   <!-- ==================== ЗАКРЕПЛЁННАЯ КНОПКА + В ПРАВОМ НИЖНЕМ УГЛУ ==================== -->
@@ -502,7 +538,7 @@
   </button>
   <div id="fabTooltip" class="fab-tooltip">Добавить раздел</div>
 
-  <!-- Скрытый input для выбора и загрузки файлов (включая основные форматы фото: PNG, JPG, JPEG, WEBP, GIF, HEIC, HEIF, BMP, SVG, AVIF, IMG) -->
+  <!-- Скрытый input для выбора и загрузки файлов в разделы -->
   <input
     id="fileInput"
     type="file"
@@ -510,6 +546,15 @@
     accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.webp,.gif,.heic,.heif,.bmp,.svg,.avif,.img,image/*"
     class="hidden"
     onchange="handleFilesSelected(event)"
+  />
+
+  <!-- Скрытый input для загрузки / замены Excel-файла «Списки рабочих» -->
+  <input
+    id="workersFileInput"
+    type="file"
+    accept=".xlsx,.xls,.csv"
+    class="hidden"
+    onchange="handleWorkersFileSelected(event)"
   />
 
   <!-- ==================== МОДАЛЬНОЕ ОКНО: НОВЫЙ / ИЗМЕНИТЬ РАЗДЕЛ ==================== -->
@@ -617,6 +662,23 @@
     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
       <path d="M18 6 6 18M6 6l12 12"/>
     </svg>
+  </button>
+
+  <!-- ==================== КНОПКА ЗАМЕНЫ ФАЙЛА СПРАВА ВВЕРХУ (ДЛЯ «СПИСКИ РАБОЧИХ») ==================== -->
+  <button
+    type="button"
+    id="viewerReplaceWorkersBtn"
+    onclick="requestReplaceWorkersFile()"
+    title="Загрузить обновлённый файл Excel"
+    class="viewer-replace-btn hidden"
+  >
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+      <path d="M3 3v5h5"/>
+      <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+      <path d="M16 16h5v5"/>
+    </svg>
+    <span>Заменить файл</span>
   </button>
 
   <!-- ==================== ПОЛНОЭКРАННЫЙ ПРОСМОТРЩИК ДОКУМЕНТОВ ==================== -->
@@ -735,6 +797,7 @@
 
     let sections = [];
     let filesMeta = [];
+    let workersListFile = null;
     let portalPin = '6263';
     let dbSha = null;
 
@@ -745,10 +808,12 @@
     let enteredPin = '';
     let openMenuFileId = null;
     let openMenuSectionId = null;
+    let openWorkersMenu = false;
 
     let currentViewerFile = null;
     let currentViewerBlobUrl = null;
     let currentPdfDoc = null;
+    let isViewingWorkersFile = false;
 
     function resolveSectionIcon(iconId) {
       const normalized = (iconId === 'bolt') ? 'signature' : iconId;
@@ -921,7 +986,8 @@
       const payload = {
         pin: portalPin,
         sections: sections,
-        files: filesMeta
+        files: filesMeta,
+        workersListFile: workersListFile
       };
       const contentBase64 = utf8ToBase64(JSON.stringify(payload, null, 2));
 
@@ -968,6 +1034,7 @@
         if (res.status === 404) {
           sections = [...DEFAULT_SECTIONS];
           filesMeta = [];
+          workersListFile = null;
           portalPin = '6263';
           render();
           try {
@@ -988,6 +1055,7 @@
         const parsed = JSON.parse(base64ToUtf8(json.content));
         sections = parsed.sections || [...DEFAULT_SECTIONS];
         filesMeta = parsed.files || [];
+        workersListFile = parsed.workersListFile || null;
         portalPin = parsed.pin || '6263';
 
         render();
@@ -1009,6 +1077,7 @@
       currentSectionId = null;
       openMenuFileId = null;
       openMenuSectionId = null;
+      openWorkersMenu = false;
       render();
     }
 
@@ -1017,6 +1086,7 @@
       currentSectionId = sectionId;
       openMenuFileId = null;
       openMenuSectionId = null;
+      openWorkersMenu = false;
       render();
     }
 
@@ -1052,9 +1122,14 @@
     // --- Рендеринг интерфейса ---
     function render() {
       const mainContent = document.getElementById('mainContent');
+      const workersContainer = document.getElementById('workersListContainer');
       const viewTitle = document.getElementById('viewTitle');
       const viewCount = document.getElementById('viewCount');
       const fabTooltip = document.getElementById('fabTooltip');
+
+      // По умолчанию скрываем блок «Списки рабочих», если мы не на главном экране
+      workersContainer.innerHTML = '';
+      workersContainer.classList.add('hidden');
 
       if (searchQuery.length > 0) {
         setHeaderBackVisible(true);
@@ -1092,64 +1167,67 @@
               <div class="text-xs text-gray-500 mt-1">Нажмите «+» справа внизу, чтобы создать первый раздел</div>
             </div>
           `;
-          return;
-        }
+        } else {
+          mainContent.innerHTML = sections.map(sec => {
+            const count = filesMeta.filter(f => f.sectionId === sec.id).length;
+            const menuOpen = openMenuSectionId === sec.id;
+            const iconObj = resolveSectionIcon(sec.icon);
+            const colorObj = SECTION_COLORS.find(c => c.hex.toLowerCase() === (sec.color || '').toLowerCase()) || {
+              hex: sec.color || '#00B51A',
+              bg: '#e8faeb'
+            };
 
-        mainContent.innerHTML = sections.map(sec => {
-          const count = filesMeta.filter(f => f.sectionId === sec.id).length;
-          const menuOpen = openMenuSectionId === sec.id;
-          const iconObj = resolveSectionIcon(sec.icon);
-          const colorObj = SECTION_COLORS.find(c => c.hex.toLowerCase() === (sec.color || '').toLowerCase()) || {
-            hex: sec.color || '#00B51A',
-            bg: '#e8faeb'
-          };
-
-          return `
-            <div class="section-card relative bg-white rounded-2xl border border-gray-200 shadow-2xs transition flex items-center justify-between pr-2">
-              <button type="button" onclick="openSection('${sec.id}')" class="flex-1 flex items-center gap-3.5 p-4 text-left min-w-0 focus:outline-none">
-                <div style="background-color: ${colorObj.bg}; color: ${colorObj.hex};" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0">
-                  ${iconObj.svg}
-                </div>
-                <div class="min-w-0 flex-1">
-                  <div class="font-bold text-gray-900 text-base truncate">${escapeHtml(sec.name)}</div>
-                  <div class="text-xs text-gray-500 mt-0.5">${pluralFiles(count)}</div>
-                </div>
-                <svg class="w-5 h-5 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="m9 18 6-6-6-6"/>
-                </svg>
-              </button>
-
-              <div class="relative shrink-0">
-                <button type="button" onclick="toggleSectionMenu(event, '${sec.id}')" class="action-menu-btn p-2.5 text-gray-400 rounded-xl transition focus:outline-none" title="Действия с разделом">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                    <circle cx="12" cy="5" r="1.8"/>
-                    <circle cx="12" cy="12" r="1.8"/>
-                    <circle cx="12" cy="19" r="1.8"/>
+            return `
+              <div class="section-card relative bg-white rounded-2xl border border-gray-200 shadow-2xs transition flex items-center justify-between pr-2">
+                <button type="button" onclick="openSection('${sec.id}')" class="flex-1 flex items-center gap-3.5 p-4 text-left min-w-0 focus:outline-none">
+                  <div style="background-color: ${colorObj.bg}; color: ${colorObj.hex};" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0">
+                    ${iconObj.svg}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="font-bold text-gray-900 text-base truncate">${escapeHtml(sec.name)}</div>
+                    <div class="text-xs text-gray-500 mt-0.5">${pluralFiles(count)}</div>
+                  </div>
+                  <svg class="w-5 h-5 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="m9 18 6-6-6-6"/>
                   </svg>
                 </button>
-                ${menuOpen ? `
-                  <div class="absolute right-0 top-11 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5 z-20 w-48">
-                    <button type="button" onclick="requestEditSection('${sec.id}')" class="w-full px-3.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 font-medium flex items-center gap-2.5">
-                      <svg class="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 20h9"/>
-                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                      </svg>
-                      Изменить раздел
-                    </button>
-                    <button type="button" onclick="requestDeleteSection('${sec.id}')" class="w-full px-3.5 py-2 text-left text-sm text-red-600 hover:bg-red-50 font-medium flex items-center gap-2.5">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="3 6 5 6 21 6"/>
-                        <path d="M19 6l-1 14H6L5 6"/>
-                        <path d="M10 11v6M14 11v6"/>
-                      </svg>
-                      Удалить раздел
-                    </button>
-                  </div>
-                ` : ''}
+
+                <div class="relative shrink-0">
+                  <button type="button" onclick="toggleSectionMenu(event, '${sec.id}')" class="action-menu-btn p-2.5 text-gray-400 rounded-xl transition focus:outline-none" title="Действия с разделом">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                      <circle cx="12" cy="5" r="1.8"/>
+                      <circle cx="12" cy="12" r="1.8"/>
+                      <circle cx="12" cy="19" r="1.8"/>
+                    </svg>
+                  </button>
+                  ${menuOpen ? `
+                    <div class="absolute right-0 top-11 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5 z-20 w-48">
+                      <button type="button" onclick="requestEditSection('${sec.id}')" class="w-full px-3.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 font-medium flex items-center gap-2.5">
+                        <svg class="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 20h9"/>
+                          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                        </svg>
+                        Изменить раздел
+                      </button>
+                      <button type="button" onclick="requestDeleteSection('${sec.id}')" class="w-full px-3.5 py-2 text-left text-sm text-red-600 hover:bg-red-50 font-medium flex items-center gap-2.5">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <polyline points="3 6 5 6 21 6"/>
+                          <path d="M19 6l-1 14H6L5 6"/>
+                          <path d="M10 11v6M14 11v6"/>
+                        </svg>
+                        Удалить раздел
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
               </div>
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
+        }
+
+        // Отрисовка кнопки «Списки рабочих» чуть ниже разделов
+        workersContainer.classList.remove('hidden');
+        workersContainer.innerHTML = renderWorkersListCard();
         return;
       }
 
@@ -1179,6 +1257,226 @@
       }
 
       mainContent.innerHTML = sectionFiles.map(file => renderFileCard(file, false)).join('');
+    }
+
+    // --- Карточка-кнопка «Списки рабочих» под разделами ---
+    function renderWorkersListCard() {
+      const hasFile = Boolean(workersListFile);
+      const subtitle = hasFile
+        ? `${escapeHtml(workersListFile.name)} • ${workersListFile.date}`
+        : 'Нажмите, чтобы загрузить Excel-файл';
+
+      return `
+        <div class="workers-card relative bg-white rounded-2xl border-2 border-emerald-200 shadow-2xs transition flex items-center justify-between pr-2">
+          <button type="button" onclick="openWorkersList()" class="flex-1 flex items-center gap-3.5 p-4 text-left min-w-0 focus:outline-none">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-gray-900 text-base truncate">Списки рабочих</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold shrink-0">XLS</span>
+              </div>
+              <div class="text-xs text-gray-500 mt-0.5 truncate">${subtitle}</div>
+            </div>
+          </button>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onclick="requestReplaceWorkersFile()"
+              class="action-view-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-gray-600 transition flex items-center gap-1.5 focus:outline-none"
+              title="${hasFile ? 'Заменить файл списков' : 'Загрузить Excel-файл'}"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+              <span class="hidden sm:inline">${hasFile ? 'Заменить' : 'Загрузить'}</span>
+            </button>
+
+            ${hasFile ? `
+              <div class="relative">
+                <button
+                  type="button"
+                  onclick="toggleWorkersMenu(event)"
+                  class="action-menu-btn p-2.5 rounded-xl text-gray-400 transition focus:outline-none"
+                  title="Действия"
+                >
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="12" cy="5" r="1.8"/>
+                    <circle cx="12" cy="12" r="1.8"/>
+                    <circle cx="12" cy="19" r="1.8"/>
+                  </svg>
+                </button>
+                ${openWorkersMenu ? `
+                  <div class="absolute right-0 bottom-12 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5 z-20 w-48">
+                    <button type="button" onclick="requestReplaceWorkersFile()" class="w-full px-3.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 font-medium flex items-center gap-2.5">
+                      <svg class="w-4 h-4 text-[#00B51A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                        <path d="M16 16h5v5"/>
+                      </svg>
+                      Заменить файл
+                    </button>
+                    <button type="button" onclick="downloadWorkersFile()" class="w-full px-3.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 font-medium flex items-center gap-2.5">
+                      <svg class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                      </svg>
+                      Скачать Excel
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleWorkersMenu(e) {
+      e.stopPropagation();
+      openMenuFileId = null;
+      openMenuSectionId = null;
+      openWorkersMenu = !openWorkersMenu;
+      render();
+    }
+
+    // Открытие Excel-файла «Списки рабочих»
+    async function openWorkersList() {
+      clearTouchFocus();
+      openWorkersMenu = false;
+
+      if (!workersListFile) {
+        requestReplaceWorkersFile();
+        return;
+      }
+
+      isViewingWorkersFile = true;
+      await openMetaInViewer(workersListFile, true);
+    }
+
+    // Запрос на загрузку / замену файла «Списки рабочих»
+    function requestReplaceWorkersFile() {
+      openWorkersMenu = false;
+      requirePin(() => {
+        document.getElementById('workersFileInput').click();
+      });
+    }
+
+    async function handleWorkersFileSelected(e) {
+      const file = (e.target.files || [])[0];
+      if (!file) return;
+
+      const ext = (file.name.split('.').pop() || '').toUpperCase();
+      if (!['XLSX', 'XLS', 'CSV'].includes(ext)) {
+        showToast('Выберите файл Excel (.xlsx, .xls или .csv)');
+        e.target.value = '';
+        return;
+      }
+
+      if (file.size > 24 * 1024 * 1024) {
+        showToast('Файл больше 24 МБ');
+        e.target.value = '';
+        return;
+      }
+
+      showToast('Обновление списков рабочих...');
+      const oldFile = workersListFile;
+
+      try {
+        const id = 'workers-' + Date.now();
+        const storagePath = `data/workers/${id}.${ext.toLowerCase()}`;
+        const arrayBuffer = await file.arrayBuffer();
+        const base64Content = arrayBufferToBase64(arrayBuffer);
+
+        const uploadRes = await ghRequest(storagePath, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: `Update workers list: ${file.name}`,
+            content: base64Content,
+            branch: GH_BRANCH
+          })
+        });
+
+        if (!uploadRes.ok) {
+          const errJson = await uploadRes.json().catch(() => ({}));
+          throw new Error(errJson.message || `Ошибка загрузки (${uploadRes.status})`);
+        }
+
+        const uploadData = await uploadRes.json();
+        const today = new Date().toLocaleDateString('ru-RU');
+
+        workersListFile = {
+          id,
+          name: file.name,
+          ext,
+          mime: file.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          size: file.size,
+          date: today,
+          storagePath,
+          sha: uploadData.content.sha
+        };
+
+        await saveDbToGitHub(`Update workers list: ${file.name}`);
+
+        // Удаляем старый файл списков из репозитория, чтобы не засорять хранилище
+        if (oldFile && oldFile.storagePath && oldFile.sha) {
+          await ghRequest(oldFile.storagePath, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: `Remove old workers list ${oldFile.name}`,
+              sha: oldFile.sha,
+              branch: GH_BRANCH
+            })
+          }).catch(() => {});
+        }
+
+        render();
+        showToast('Списки рабочих обновлены');
+
+        // Если окно просмотра сейчас открыто — сразу обновляем таблицу на экране
+        if (!document.getElementById('viewerModal').classList.contains('hidden') && isViewingWorkersFile) {
+          await openMetaInViewer(workersListFile, true);
+        }
+      } catch (err) {
+        console.error('Workers list upload error:', err);
+        showToast(`Ошибка: ${err.message}`);
+      } finally {
+        e.target.value = '';
+      }
+    }
+
+    async function downloadWorkersFile() {
+      openWorkersMenu = false;
+      if (!workersListFile) return;
+      try {
+        showToast('Загрузка файла...');
+        const blob = await fetchFileBlob(workersListFile, true);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = workersListFile.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch (err) {
+        console.error(err);
+        showToast('Не удалось скачать файл');
+      }
     }
 
     function renderFileCard(file, showSectionBadge) {
@@ -1267,9 +1565,10 @@
     }
 
     document.addEventListener('click', () => {
-      if (openMenuFileId || openMenuSectionId) {
+      if (openMenuFileId || openMenuSectionId || openWorkersMenu) {
         openMenuFileId = null;
         openMenuSectionId = null;
+        openWorkersMenu = false;
         render();
       }
     });
@@ -1277,6 +1576,7 @@
     function toggleFileMenu(e, fileId) {
       e.stopPropagation();
       openMenuSectionId = null;
+      openWorkersMenu = false;
       openMenuFileId = (openMenuFileId === fileId) ? null : fileId;
       render();
     }
@@ -1284,6 +1584,7 @@
     function toggleSectionMenu(e, secId) {
       e.stopPropagation();
       openMenuFileId = null;
+      openWorkersMenu = false;
       openMenuSectionId = (openMenuSectionId === secId) ? null : secId;
       render();
     }
@@ -1759,7 +2060,11 @@
 
     function downloadCurrentFile() {
       if (currentViewerFile) {
-        downloadFile(currentViewerFile.id);
+        if (isViewingWorkersFile) {
+          downloadWorkersFile();
+        } else {
+          downloadFile(currentViewerFile.id);
+        }
       }
     }
 
@@ -1773,7 +2078,11 @@
     async function viewFile(fileId) {
       const meta = filesMeta.find(f => f.id === fileId);
       if (!meta) return;
+      isViewingWorkersFile = false;
+      await openMetaInViewer(meta, false);
+    }
 
+    async function openMetaInViewer(meta, showReplaceWorkersButton) {
       const ext = meta.ext.toUpperCase();
 
       // На iPhone / iPad открываем PDF сразу в нативном векторном просмотрщике Apple (максимальная чёткость при зуме)
@@ -1812,11 +2121,18 @@
 
       const viewerModal = document.getElementById('viewerModal');
       const viewerCloseBtn = document.getElementById('viewerCloseBtn');
+      const viewerReplaceBtn = document.getElementById('viewerReplaceWorkersBtn');
       const viewerBody = document.getElementById('viewerBody');
 
       viewerBody.innerHTML = `<div class="text-gray-300 text-sm my-auto">Загрузка документа...</div>`;
       viewerModal.classList.remove('hidden');
       viewerCloseBtn.classList.remove('hidden');
+
+      if (showReplaceWorkersButton) {
+        viewerReplaceBtn.classList.remove('hidden');
+      } else {
+        viewerReplaceBtn.classList.add('hidden');
+      }
 
       try {
         const blob = await fetchFileBlob(meta, false);
@@ -1929,7 +2245,7 @@
 
       let tabsHtml = '';
       if (workbook.SheetNames.length > 1) {
-        tabsHtml = `<div id="excelTabsBar" class="flex gap-1.5 mb-3 pl-14 overflow-x-auto pb-1">
+        tabsHtml = `<div id="excelTabsBar" class="flex gap-1.5 mb-3 overflow-x-auto pb-1">
           ${workbook.SheetNames.map((name, i) => `
             <button type="button" onclick="switchExcelSheet(${i})" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${i === 0 ? 'bg-[#00B51A] text-white' : 'bg-gray-200 text-gray-700'}">
               ${escapeHtml(name)}
@@ -1978,9 +2294,11 @@
     function closeViewer() {
       document.getElementById('viewerModal').classList.add('hidden');
       document.getElementById('viewerCloseBtn').classList.add('hidden');
+      document.getElementById('viewerReplaceWorkersBtn').classList.add('hidden');
       document.getElementById('viewerBody').innerHTML = '';
       currentPdfDoc = null;
       currentViewerFile = null;
+      isViewingWorkersFile = false;
       if (currentViewerBlobUrl) {
         URL.revokeObjectURL(currentViewerBlobUrl);
         currentViewerBlobUrl = null;
