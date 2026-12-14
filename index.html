@@ -378,7 +378,7 @@
 
   <!-- ==================== ШАПКА (ЗАКРЕПЛЕНА СВЕРХУ) ==================== -->
   <header class="bg-white border-b-2 border-[#00B51A] sticky top-0 z-30 shadow-xs">
-    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2 header-grid">
+    <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3 sm:py-3.5 header-grid">
       <!-- Левая колонка: закреплённая кнопка Назад в цвете кнопки + -->
       <div class="flex items-center justify-start min-w-0">
         <button type="button" id="headerBackBtn" onclick="handleHeaderBack()" class="header-back-btn invisible-slot" aria-label="Назад">
@@ -390,8 +390,8 @@
       </div>
 
       <!-- Центральная колонка: увеличенный логотип и название фирмы всегда по центру экрана -->
-      <button type="button" onclick="goHome()" class="flex items-center justify-center gap-2.5 text-left group focus:outline-none min-w-0">
-        <div class="h-12 w-14 sm:h-13 sm:w-16 rounded-xl bg-white flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+      <button type="button" onclick="goHome()" class="flex items-center justify-center gap-3 text-left group focus:outline-none min-w-0">
+        <div class="h-14 w-16 sm:h-16 sm:w-20 rounded-xl bg-white flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
           <svg class="w-full h-full" viewBox="0 0 120 104" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Логотип СПЕЦТРЕСТ 35">
             <rect x="3" y="3" width="114" height="98" rx="10" fill="#FFFFFF" stroke="#00B51A" stroke-width="5"/>
             <polygon points="15,31 60,11 105,31 100.5,40.5 60,22.5 19.5,40.5" fill="#00B51A"/>
@@ -402,10 +402,10 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="text-lg sm:text-2xl font-extrabold tracking-tight text-[#00B51A] leading-none whitespace-nowrap">
+          <div class="text-xl sm:text-3xl font-extrabold tracking-tight text-[#00B51A] leading-none whitespace-nowrap">
             СПЕЦТРЕСТ35
           </div>
-          <div class="text-[10px] sm:text-xs text-gray-500 font-medium mt-0.5 whitespace-nowrap">
+          <div class="text-[11px] sm:text-xs text-gray-500 font-medium mt-1 whitespace-nowrap">
             Документация объекта Setl
           </div>
         </div>
