@@ -182,7 +182,7 @@
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     /* Закреплённая кнопка Назад вверху слева в цвете кнопки + (высота ~в 2 раза больше, длина чуть больше) */
@@ -389,9 +389,9 @@
         </button>
       </div>
 
-      <!-- Центральная колонка: логотип и название всегда по центру экрана -->
-      <button type="button" onclick="goHome()" class="flex items-center justify-center gap-2 text-left group focus:outline-none min-w-0">
-        <div class="h-10 w-12 rounded-xl bg-white flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+      <!-- Центральная колонка: увеличенный логотип и название фирмы всегда по центру экрана -->
+      <button type="button" onclick="goHome()" class="flex items-center justify-center gap-2.5 text-left group focus:outline-none min-w-0">
+        <div class="h-12 w-14 sm:h-13 sm:w-16 rounded-xl bg-white flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
           <svg class="w-full h-full" viewBox="0 0 120 104" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Логотип СПЕЦТРЕСТ 35">
             <rect x="3" y="3" width="114" height="98" rx="10" fill="#FFFFFF" stroke="#00B51A" stroke-width="5"/>
             <polygon points="15,31 60,11 105,31 100.5,40.5 60,22.5 19.5,40.5" fill="#00B51A"/>
@@ -402,10 +402,10 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <div class="text-base sm:text-xl font-extrabold tracking-tight text-[#00B51A] leading-none whitespace-nowrap">
+          <div class="text-lg sm:text-2xl font-extrabold tracking-tight text-[#00B51A] leading-none whitespace-nowrap">
             СПЕЦТРЕСТ35
           </div>
-          <div class="text-[9px] sm:text-[10px] text-gray-500 font-medium mt-0.5 whitespace-nowrap">
+          <div class="text-[10px] sm:text-xs text-gray-500 font-medium mt-0.5 whitespace-nowrap">
             Документация объекта Setl
           </div>
         </div>
@@ -486,12 +486,12 @@
   </button>
   <div id="fabTooltip" class="fab-tooltip">Добавить раздел</div>
 
-  <!-- Скрытый input для выбора и загрузки файлов -->
+  <!-- Скрытый input для выбора и загрузки файлов (включая основные форматы фото: PNG, JPG, JPEG, WEBP, GIF, HEIC, HEIF, BMP, SVG, AVIF, IMG) -->
   <input
     id="fileInput"
     type="file"
     multiple
-    accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.webp"
+    accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.webp,.gif,.heic,.heif,.bmp,.svg,.avif,.img,image/*"
     class="hidden"
     onchange="handleFilesSelected(event)"
   />
@@ -637,6 +637,30 @@
     function isIOSDevice() {
       return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    const IMAGE_EXTS = ['PNG', 'JPG', 'JPEG', 'WEBP', 'GIF', 'HEIC', 'HEIF', 'BMP', 'SVG', 'AVIF', 'IMG'];
+
+    function isImageExtension(ext) {
+      return IMAGE_EXTS.includes((ext || '').toUpperCase());
+    }
+
+    function detectImageMime(ext, fallbackMime) {
+      const upper = (ext || '').toUpperCase();
+      switch (upper) {
+        case 'PNG': return 'image/png';
+        case 'JPG':
+        case 'JPEG':
+        case 'IMG': return 'image/jpeg';
+        case 'WEBP': return 'image/webp';
+        case 'GIF': return 'image/gif';
+        case 'HEIC': return 'image/heic';
+        case 'HEIF': return 'image/heif';
+        case 'BMP': return 'image/bmp';
+        case 'SVG': return 'image/svg+xml';
+        case 'AVIF': return 'image/avif';
+        default: return fallbackMime || 'image/jpeg';
+      }
     }
 
     const DEFAULT_SECTIONS = [
@@ -1124,7 +1148,7 @@
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             </div>
             <div class="font-semibold text-gray-800 text-sm">В этом разделе пока нет файлов</div>
-            <div class="text-xs text-gray-500 mt-1">Нажмите «+» справа внизу, чтобы загрузить чертежи или документы</div>
+            <div class="text-xs text-gray-500 mt-1">Нажмите «+» справа внизу, чтобы загрузить чертежи, фото или документы</div>
           </div>
         `;
         return;
@@ -1560,7 +1584,9 @@
             continue;
           }
 
-          const ext = (file.name.split('.').pop() || 'FILE').toUpperCase();
+          const rawExt = (file.name.split('.').pop() || '').toUpperCase();
+          const ext = rawExt || (file.type && file.type.startsWith('image/') ? (file.type.split('/')[1] || 'IMG').toUpperCase() : 'FILE');
+          const mime = isImageExtension(ext) ? detectImageMime(ext, file.type) : (file.type || 'application/octet-stream');
           const id = 'file-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
           const storagePath = `data/files/${currentSectionId}/${id}.${ext.toLowerCase()}`;
 
@@ -1589,7 +1615,7 @@
             sectionId: currentSectionId,
             name: file.name,
             ext,
-            mime: file.type || 'application/octet-stream',
+            mime,
             size: file.size,
             date: today,
             storagePath: storagePath,
@@ -1660,6 +1686,8 @@
         mimeType = 'application/octet-stream';
       } else if (ext === 'PDF') {
         mimeType = 'application/pdf';
+      } else if (isImageExtension(ext)) {
+        mimeType = detectImageMime(ext, meta.mime);
       }
 
       const rawUrl = `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/${GH_BRANCH}/${meta.storagePath}`;
@@ -1717,7 +1745,7 @@
       }
     }
 
-    // --- Встроенный просмотрщик документов ---
+    // --- Встроенный просмотрщик документов и фото ---
     async function viewFile(fileId) {
       const meta = filesMeta.find(f => f.id === fileId);
       if (!meta) return;
@@ -1773,10 +1801,20 @@
 
         if (ext === 'PDF') {
           await renderPdfViewer(arrayBuffer, viewerBody);
-        } else if (['PNG', 'JPG', 'JPEG', 'WEBP', 'GIF'].includes(ext)) {
+        } else if (isImageExtension(ext) || (meta.mime && meta.mime.startsWith('image/'))) {
           viewerBody.innerHTML = `
-            <div class="w-full min-h-full flex items-center justify-center">
-              <img src="${currentViewerBlobUrl}" alt="${escapeHtml(meta.name)}" class="w-full h-auto max-h-screen object-contain" />
+            <div class="w-full min-h-full flex items-center justify-center p-2 sm:p-6">
+              <img
+                src="${currentViewerBlobUrl}"
+                alt="${escapeHtml(meta.name)}"
+                class="max-w-full max-h-[92vh] w-auto h-auto object-contain rounded-lg select-none"
+                onerror="this.parentElement.innerHTML = \`
+                  <div class='bg-white rounded-2xl p-6 max-w-md w-full text-center shadow-xl m-auto'>
+                    <div class='text-sm font-bold text-gray-900 mb-2'>Формат .${escapeHtml(ext)} не поддерживается браузером для предпросмотра</div>
+                    <p class='text-xs text-gray-500 mb-4'>Скачайте фото на устройство, чтобы открыть его в галерее.</p>
+                    <button type='button' onclick='downloadCurrentFile()' class='px-5 py-2.5 rounded-xl bg-[#00B51A] text-white text-sm font-semibold'>Скачать файл</button>
+                  </div>\`"
+              />
             </div>
           `;
         } else if (['XLSX', 'XLS', 'CSV'].includes(ext)) {
@@ -1930,19 +1968,12 @@
     }
 
     function getExtBadgeStyle(ext) {
-      switch (ext) {
-        case 'PDF': return 'bg-red-50 text-red-600 border border-red-200';
-        case 'DOC':
-        case 'DOCX': return 'bg-blue-50 text-blue-600 border border-blue-200';
-        case 'XLS':
-        case 'XLSX':
-        case 'CSV': return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-        case 'PNG':
-        case 'JPG':
-        case 'JPEG':
-        case 'WEBP': return 'bg-amber-50 text-amber-700 border border-amber-200';
-        default: return 'bg-gray-100 text-gray-700 border border-gray-200';
-      }
+      const upper = (ext || '').toUpperCase();
+      if (upper === 'PDF') return 'bg-red-50 text-red-600 border border-red-200';
+      if (upper === 'DOC' || upper === 'DOCX') return 'bg-blue-50 text-blue-600 border border-blue-200';
+      if (upper === 'XLS' || upper === 'XLSX' || upper === 'CSV') return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+      if (isImageExtension(upper)) return 'bg-amber-50 text-amber-700 border border-amber-200';
+      return 'bg-gray-100 text-gray-700 border border-gray-200';
     }
 
     function formatBytes(bytes) {
