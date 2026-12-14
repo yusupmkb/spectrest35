@@ -171,9 +171,25 @@
     }
     .brand-soft { background-color: var(--ral-6018-light); }
 
+    /* Hover только для устройств с мышью — исключает залипание подсветки на iPhone после нажатия */
     @media (hover: hover) and (pointer: fine) {
       .file-open-btn:hover .file-open-title {
         color: var(--ral-6038);
+      }
+      .section-card:hover {
+        border-color: var(--ral-6038);
+      }
+      .action-view-btn:hover {
+        color: var(--ral-6038);
+        background-color: var(--ral-6018-light);
+      }
+      .action-download-btn:hover {
+        color: #2563eb;
+        background-color: #eff6ff;
+      }
+      .action-menu-btn:hover {
+        color: #1f2937;
+        background-color: #f3f4f6;
       }
     }
 
@@ -749,6 +765,12 @@
       }
     }
 
+    function clearTouchFocus() {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    }
+
     // --- Поддержка свайпа вправо для перехода «Назад» на телефоне ---
     function initSwipeBackGesture() {
       let touchStartX = 0;
@@ -983,6 +1005,7 @@
 
     // --- Навигация и поиск ---
     function goHome() {
+      clearTouchFocus();
       currentSectionId = null;
       openMenuFileId = null;
       openMenuSectionId = null;
@@ -990,6 +1013,7 @@
     }
 
     function openSection(sectionId) {
+      clearTouchFocus();
       currentSectionId = sectionId;
       openMenuFileId = null;
       openMenuSectionId = null;
@@ -1081,8 +1105,8 @@
           };
 
           return `
-            <div class="relative bg-white rounded-2xl border border-gray-200 hover:border-[#00B51A] shadow-2xs transition flex items-center justify-between pr-2">
-              <button type="button" onclick="openSection('${sec.id}')" class="flex-1 flex items-center gap-3.5 p-4 text-left min-w-0">
+            <div class="section-card relative bg-white rounded-2xl border border-gray-200 shadow-2xs transition flex items-center justify-between pr-2">
+              <button type="button" onclick="openSection('${sec.id}')" class="flex-1 flex items-center gap-3.5 p-4 text-left min-w-0 focus:outline-none">
                 <div style="background-color: ${colorObj.bg}; color: ${colorObj.hex};" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0">
                   ${iconObj.svg}
                 </div>
@@ -1096,7 +1120,7 @@
               </button>
 
               <div class="relative shrink-0">
-                <button type="button" onclick="toggleSectionMenu(event, '${sec.id}')" class="p-2.5 text-gray-400 hover:text-gray-700 rounded-xl hover:bg-gray-100 transition" title="Действия с разделом">
+                <button type="button" onclick="toggleSectionMenu(event, '${sec.id}')" class="action-menu-btn p-2.5 text-gray-400 rounded-xl transition focus:outline-none" title="Действия с разделом">
                   <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
                     <circle cx="12" cy="5" r="1.8"/>
                     <circle cx="12" cy="12" r="1.8"/>
@@ -1163,7 +1187,7 @@
       const menuOpen = openMenuFileId === file.id;
 
       return `
-        <div class="bg-white rounded-2xl border border-gray-200 hover:border-gray-300 shadow-2xs p-3.5 flex items-center justify-between gap-2.5 transition">
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-2xs p-3.5 flex items-center justify-between gap-2.5 transition">
           <button type="button" onclick="viewFile('${file.id}')" class="file-open-btn flex items-center gap-3 min-w-0 flex-1 text-left focus:outline-none">
             <div class="w-11 h-11 rounded-xl ${badgeStyle} flex items-center justify-center font-extrabold text-xs shrink-0 tracking-tight">
               ${escapeHtml(file.ext)}
@@ -1185,7 +1209,7 @@
             <button
               type="button"
               onclick="viewFile('${file.id}')"
-              class="p-2.5 rounded-xl text-gray-600 hover:text-[#00B51A] hover:bg-[#eef8ea] transition"
+              class="action-view-btn p-2.5 rounded-xl text-gray-600 transition focus:outline-none"
               title="Просмотреть файл"
             >
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -1197,7 +1221,7 @@
             <button
               type="button"
               onclick="downloadFile('${file.id}')"
-              class="p-2.5 rounded-xl text-gray-600 hover:text-blue-600 hover:bg-blue-50 transition"
+              class="action-download-btn p-2.5 rounded-xl text-gray-600 transition focus:outline-none"
               title="Загрузить файл на устройство"
             >
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -1211,7 +1235,7 @@
               <button
                 type="button"
                 onclick="toggleFileMenu(event, '${file.id}')"
-                class="p-2.5 rounded-xl text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition"
+                class="action-menu-btn p-2.5 rounded-xl text-gray-500 transition focus:outline-none"
                 title="Действия"
               >
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
