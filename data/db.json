@@ -9,13 +9,6 @@
       "color": "#DC2626"
     },
     {
-      "id": "sec-1797201374081",
-      "name": "Прочее",
-      "system": false,
-      "icon": "helmet",
-      "color": "#00B51A"
-    },
-    {
       "id": "sec-1797200799489",
       "name": "Согласованные схемы",
       "system": false,
@@ -28,6 +21,13 @@
       "system": false,
       "icon": "doc",
       "color": "#7C3AED"
+    },
+    {
+      "id": "sec-1797201374081",
+      "name": "Прочее",
+      "system": false,
+      "icon": "helmet",
+      "color": "#00B51A"
     }
   ],
   "files": [
