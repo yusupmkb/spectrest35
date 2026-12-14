@@ -32,17 +32,6 @@
   ],
   "files": [
     {
-      "id": "file-1797273790922-nqol",
-      "sectionId": "sec-1797201374081",
-      "name": "IMG_2516.jpeg",
-      "ext": "JPEG",
-      "mime": "image/jpeg",
-      "size": 4184935,
-      "date": "14.12.2026",
-      "storagePath": "data/files/sec-1797201374081/file-1797273790922-nqol.jpeg",
-      "sha": "8731edb97e158aec8cc8007e4bb664d8ebbc71e4"
-    },
-    {
       "id": "file-1797230800976-ml6s",
       "sectionId": "sec-1797205316148",
       "name": "Акт теплый пол.docx",
