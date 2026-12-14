@@ -320,15 +320,21 @@
       opacity: 1;
     }
 
+    /* Полноэкранный просмотрщик с нативной прокруткой на iPhone и компьютерах */
+    #viewerModal {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
     /* Закреплённая круглая кнопка X закрытия файла слева вверху */
     .viewer-close-btn {
       position: fixed;
-      top: calc(16px + env(safe-area-inset-top, 0px));
-      left: calc(16px + env(safe-area-inset-left, 0px));
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: calc(14px + env(safe-area-inset-left, 0px));
       width: 46px;
       height: 46px;
       border-radius: 9999px;
-      background-color: rgba(17, 24, 39, 0.9);
+      background-color: rgba(17, 24, 39, 0.92);
       color: #ffffff;
       border: 1.5px solid rgba(255, 255, 255, 0.28);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -352,11 +358,11 @@
       display: none;
     }
 
-    /* Кнопка замены файла внутри просмотрщика «Списки рабочих» */
+    /* Кнопка замены файла справа вверху (для «Списки рабочих») */
     .viewer-replace-btn {
       position: fixed;
-      top: calc(16px + env(safe-area-inset-top, 0px));
-      right: calc(16px + env(safe-area-inset-right, 0px));
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      right: calc(14px + env(safe-area-inset-right, 0px));
       height: 46px;
       padding: 0 16px;
       border-radius: 9999px;
@@ -382,25 +388,49 @@
       display: none;
     }
 
-    /* Оформление таблиц Excel во встроенном просмотрщике */
+    /* Оформление таблиц Excel во встроенном просмотрщике — свободная прокрутка и полный показ ячеек */
+    .excel-viewer-shell {
+      width: 100%;
+      min-height: 100vh;
+      background-color: #ffffff;
+      padding-top: calc(74px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      padding-left: max(12px, env(safe-area-inset-left, 0px));
+      padding-right: max(12px, env(safe-area-inset-right, 0px));
+      box-sizing: border-box;
+    }
+    .excel-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      background: #ffffff;
+    }
     .excel-table table {
       border-collapse: collapse;
-      width: 100%;
-      font-size: 13px;
-      background: #fff;
+      min-width: 100%;
+      width: max-content;
+      font-size: 13.5px;
+      line-height: 1.4;
+      background: #ffffff;
     }
     .excel-table th, .excel-table td {
       border: 1px solid #d1d5db;
-      padding: 7px 11px;
+      padding: 8px 12px;
       text-align: left;
-      white-space: nowrap;
+      vertical-align: top;
+      max-width: 320px;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
     .excel-table tr:nth-child(even) {
       background-color: #f9fafb;
     }
     .excel-table tr:first-child {
       background-color: #eef8ea;
-      font-weight: 600;
+      font-weight: 700;
+      color: #14532d;
     }
 
     /* Оформление документов Word во встроенном просмотрщике */
@@ -682,8 +712,8 @@
   </button>
 
   <!-- ==================== ПОЛНОЭКРАННЫЙ ПРОСМОТРЩИК ДОКУМЕНТОВ ==================== -->
-  <div id="viewerModal" class="hidden fixed inset-0 w-screen h-screen bg-gray-950 z-50 overflow-auto">
-    <div id="viewerBody" class="min-w-full min-h-full flex flex-col items-center justify-start p-0"></div>
+  <div id="viewerModal" class="hidden fixed inset-0 w-full h-full bg-gray-950 z-50 overflow-y-auto overflow-x-hidden">
+    <div id="viewerBody" class="w-full min-h-full flex flex-col items-stretch justify-start p-0"></div>
   </div>
 
   <!-- Всплывающее уведомление -->
@@ -1127,7 +1157,6 @@
       const viewCount = document.getElementById('viewCount');
       const fabTooltip = document.getElementById('fabTooltip');
 
-      // По умолчанию скрываем блок «Списки рабочих», если мы не на главном экране
       workersContainer.innerHTML = '';
       workersContainer.classList.add('hidden');
 
@@ -1431,7 +1460,6 @@
 
         await saveDbToGitHub(`Update workers list: ${file.name}`);
 
-        // Удаляем старый файл списков из репозитория, чтобы не засорять хранилище
         if (oldFile && oldFile.storagePath && oldFile.sha) {
           await ghRequest(oldFile.storagePath, {
             method: 'DELETE',
@@ -1447,7 +1475,6 @@
         render();
         showToast('Списки рабочих обновлены');
 
-        // Если окно просмотра сейчас открыто — сразу обновляем таблицу на экране
         if (!document.getElementById('viewerModal').classList.contains('hidden') && isViewingWorkersFile) {
           await openMetaInViewer(workersListFile, true);
         }
@@ -2124,7 +2151,11 @@
       const viewerReplaceBtn = document.getElementById('viewerReplaceWorkersBtn');
       const viewerBody = document.getElementById('viewerBody');
 
-      viewerBody.innerHTML = `<div class="text-gray-300 text-sm my-auto">Загрузка документа...</div>`;
+      // Блокируем прокрутку основной страницы под окном просмотра
+      document.body.style.overflow = 'hidden';
+
+      viewerBody.innerHTML = `<div class="text-gray-300 text-sm m-auto">Загрузка документа...</div>`;
+      viewerModal.scrollTop = 0;
       viewerModal.classList.remove('hidden');
       viewerCloseBtn.classList.remove('hidden');
 
@@ -2143,7 +2174,7 @@
           await renderPdfViewer(arrayBuffer, viewerBody);
         } else if (isImageExtension(ext) || (meta.mime && meta.mime.startsWith('image/'))) {
           viewerBody.innerHTML = `
-            <div class="w-full min-h-full flex items-center justify-center p-2 sm:p-6">
+            <div class="w-full min-h-screen flex items-center justify-center p-2 sm:p-6">
               <img
                 src="${currentViewerBlobUrl}"
                 alt="${escapeHtml(meta.name)}"
@@ -2164,7 +2195,7 @@
         } else if (['TXT', 'MD', 'JSON', 'LOG'].includes(ext)) {
           const text = new TextDecoder('utf-8').decode(arrayBuffer);
           viewerBody.innerHTML = `
-            <pre class="bg-white text-gray-900 p-4 pt-20 min-h-full w-full text-xs sm:text-sm overflow-x-auto whitespace-pre-wrap">${escapeHtml(text)}</pre>
+            <pre class="bg-white text-gray-900 p-4 pt-20 min-h-screen w-full text-xs sm:text-sm overflow-x-auto whitespace-pre-wrap">${escapeHtml(text)}</pre>
           `;
         } else {
           viewerBody.innerHTML = `
@@ -2236,18 +2267,53 @@
       }
     }
 
+    // --- Рендеринг Excel без обрезки строк и с корректной прокруткой на iPhone ---
+    function buildCleanSheetHtml(sheet) {
+      if (!sheet || !sheet['!ref']) {
+        return '<div class="p-6 text-center text-sm text-gray-500">Пустой лист</div>';
+      }
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', blankrows: false });
+      if (!rows || rows.length === 0) {
+        return '<div class="p-6 text-center text-sm text-gray-500">В таблице нет данных</div>';
+      }
+
+      // Определяем реальное число непустых столбцов, чтобы пустые колонки справа не растягивали экран
+      let maxCols = 0;
+      for (const row of rows) {
+        for (let c = row.length - 1; c >= 0; c--) {
+          if (row[c] !== null && row[c] !== undefined && String(row[c]).trim() !== '') {
+            if (c + 1 > maxCols) maxCols = c + 1;
+            break;
+          }
+        }
+      }
+      if (maxCols === 0) maxCols = 1;
+
+      const bodyRows = rows.map((row, rIdx) => {
+        const tag = rIdx === 0 ? 'th' : 'td';
+        let cells = '';
+        for (let c = 0; c < maxCols; c++) {
+          const val = row[c] !== undefined && row[c] !== null ? String(row[c]) : '';
+          cells += `<${tag}>${escapeHtml(val)}</${tag}>`;
+        }
+        return `<tr>${cells}</tr>`;
+      }).join('');
+
+      return `<table><tbody>${bodyRows}</tbody></table>`;
+    }
+
     async function renderExcelViewer(arrayBuffer, container) {
       if (!window.XLSX) throw new Error('XLSX library not loaded');
       const workbook = XLSX.read(arrayBuffer, { type: 'array' });
       const firstSheetName = workbook.SheetNames[0];
       const sheet = workbook.Sheets[firstSheetName];
-      const htmlTable = XLSX.utils.sheet_to_html(sheet);
+      const htmlTable = buildCleanSheetHtml(sheet);
 
       let tabsHtml = '';
       if (workbook.SheetNames.length > 1) {
         tabsHtml = `<div id="excelTabsBar" class="flex gap-1.5 mb-3 overflow-x-auto pb-1">
           ${workbook.SheetNames.map((name, i) => `
-            <button type="button" onclick="switchExcelSheet(${i})" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${i === 0 ? 'bg-[#00B51A] text-white' : 'bg-gray-200 text-gray-700'}">
+            <button type="button" onclick="switchExcelSheet(${i})" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition ${i === 0 ? 'bg-[#00B51A] text-white shadow-2xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">
               ${escapeHtml(name)}
             </button>
           `).join('')}
@@ -2256,10 +2322,12 @@
 
       window._currentWorkbook = workbook;
       container.innerHTML = `
-        <div class="bg-white p-3 pt-20 min-h-full w-full overflow-hidden">
+        <div class="excel-viewer-shell">
           ${tabsHtml}
-          <div id="excelTableWrap" class="excel-table overflow-x-auto">
-            ${htmlTable}
+          <div class="excel-table-scroll">
+            <div id="excelTableWrap" class="excel-table">
+              ${htmlTable}
+            </div>
           </div>
         </div>
       `;
@@ -2269,14 +2337,17 @@
       const wb = window._currentWorkbook;
       if (!wb) return;
       const name = wb.SheetNames[idx];
-      const html = XLSX.utils.sheet_to_html(wb.Sheets[name]);
+      const html = buildCleanSheetHtml(wb.Sheets[name]);
       document.getElementById('excelTableWrap').innerHTML = html;
+      const viewerModal = document.getElementById('viewerModal');
+      if (viewerModal) viewerModal.scrollTop = 0;
+
       const tabs = document.querySelectorAll('#excelTabsBar button');
       tabs.forEach((btn, i) => {
         if (i === idx) {
-          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#00B51A] text-white';
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition bg-[#00B51A] text-white shadow-2xs';
         } else {
-          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-200 text-gray-700';
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition bg-gray-100 text-gray-700 hover:bg-gray-200';
         }
       });
     }
@@ -2285,7 +2356,7 @@
       if (!window.mammoth) throw new Error('Mammoth library not loaded');
       const result = await mammoth.convertToHtml({ arrayBuffer });
       container.innerHTML = `
-        <div class="bg-white p-4 sm:p-8 pt-20 min-h-full w-full docx-content">
+        <div class="bg-white p-4 sm:p-8 pt-20 pb-16 min-h-screen w-full docx-content">
           ${result.value || '<p class="text-gray-400">Пустой документ</p>'}
         </div>
       `;
@@ -2296,9 +2367,11 @@
       document.getElementById('viewerCloseBtn').classList.add('hidden');
       document.getElementById('viewerReplaceWorkersBtn').classList.add('hidden');
       document.getElementById('viewerBody').innerHTML = '';
+      document.body.style.overflow = '';
       currentPdfDoc = null;
       currentViewerFile = null;
       isViewingWorkersFile = false;
+      window._currentWorkbook = null;
       if (currentViewerBlobUrl) {
         URL.revokeObjectURL(currentViewerBlobUrl);
         currentViewerBlobUrl = null;
