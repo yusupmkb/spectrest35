@@ -32,17 +32,6 @@
   ],
   "files": [
     {
-      "id": "file-1797229787111-nvr8",
-      "sectionId": "sec-1797205316148",
-      "name": "Акт теплый пол.docx",
-      "ext": "DOCX",
-      "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "size": 624504,
-      "date": "14.12.2026",
-      "storagePath": "data/files/sec-1797205316148/file-1797229787111-nvr8.docx",
-      "sha": "03b312ca476872ab22da348f631307174e607533"
-    },
-    {
       "id": "file-1797229518311-p2av",
       "sectionId": "sec-1797205316148",
       "name": "Акт каркас моп.docx",
