@@ -32,17 +32,6 @@
   ],
   "files": [
     {
-      "id": "file-1797201801388-qnxs",
-      "sectionId": "sec-1797201374081",
-      "name": "Чек лист.docx",
-      "ext": "DOCX",
-      "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "size": 65259,
-      "date": "14.12.2026",
-      "storagePath": "data/files/sec-1797201374081/file-1797201801388-qnxs.docx",
-      "sha": "252cd8d88b01f4c2bd13c9edb321e43cd5a796b9"
-    },
-    {
       "id": "file-1797201498281-uqzn",
       "sectionId": "sec-1797201374081",
       "name": "Размеры эл щитов.pdf",
