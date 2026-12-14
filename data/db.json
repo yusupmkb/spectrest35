@@ -16,18 +16,18 @@
       "color": "#2563EB"
     },
     {
-      "id": "sec-1797205316148",
-      "name": "Эталонные акты",
-      "system": false,
-      "icon": "doc",
-      "color": "#7C3AED"
-    },
-    {
       "id": "sec-1797201374081",
       "name": "Прочее",
       "system": false,
       "icon": "helmet",
       "color": "#00B51A"
+    },
+    {
+      "id": "sec-1797205316148",
+      "name": "Эталонные акты",
+      "system": false,
+      "icon": "doc",
+      "color": "#7C3AED"
     }
   ],
   "files": [
