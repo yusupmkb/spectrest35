@@ -32,17 +32,6 @@
   ],
   "files": [
     {
-      "id": "file-1797229807468-lx9c",
-      "sectionId": "sec-1797205316148",
-      "name": "фото затирки.docx",
-      "ext": "DOCX",
-      "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "size": 1465705,
-      "date": "14.12.2026",
-      "storagePath": "data/files/sec-1797205316148/file-1797229807468-lx9c.docx",
-      "sha": "5c420b6221092a27429be6a6b5c066192c771790"
-    },
-    {
       "id": "file-1797229787111-nvr8",
       "sectionId": "sec-1797205316148",
       "name": "Акт теплый пол.docx",
