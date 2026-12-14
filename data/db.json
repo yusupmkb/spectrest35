@@ -32,6 +32,17 @@
   ],
   "files": [
     {
+      "id": "file-1797229283182-xcmn",
+      "sectionId": "sec-1797201374081",
+      "name": "Шаблон АКТ АППФР и АПВР.docx",
+      "ext": "DOCX",
+      "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "size": 60057,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797201374081/file-1797229283182-xcmn.docx",
+      "sha": "b118311baa8cb970593591baecf33d6db043f38d"
+    },
+    {
       "id": "file-1797201498281-uqzn",
       "sectionId": "sec-1797201374081",
       "name": "Размеры эл щитов.pdf",
