@@ -9,18 +9,18 @@
       "color": "#DC2626"
     },
     {
-      "id": "sec-1797200799489",
-      "name": "Согласованные схемы",
-      "system": false,
-      "icon": "signature",
-      "color": "#2563EB"
-    },
-    {
       "id": "sec-1797201374081",
       "name": "Прочее",
       "system": false,
       "icon": "helmet",
       "color": "#00B51A"
+    },
+    {
+      "id": "sec-1797200799489",
+      "name": "Согласованные схемы",
+      "system": false,
+      "icon": "signature",
+      "color": "#2563EB"
     },
     {
       "id": "sec-1797205316148",
