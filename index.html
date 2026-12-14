@@ -194,6 +194,34 @@
         color: #1f2937;
         background-color: #f3f4f6;
       }
+      .drag-handle:hover {
+        color: var(--ral-6038);
+        background-color: var(--ral-6018-light);
+      }
+    }
+
+    /* Стили перетаскивания элементов списка */
+    .sortable-item {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+    .sortable-item.is-dragging {
+      opacity: 0.92;
+      transform: scale(1.015);
+      border-color: var(--ral-6038) !important;
+      box-shadow: 0 12px 28px rgba(0, 181, 26, 0.22) !important;
+      z-index: 35;
+      background-color: #ffffff;
+    }
+    .drag-handle {
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .drag-handle:active {
+      cursor: grabbing;
+      color: var(--ral-6038);
+      background-color: var(--ral-6018-light);
     }
 
     /* Шапка с фиксированным центром независимо от наличия кнопки Назад */
@@ -1149,6 +1177,167 @@
       render();
     }
 
+    // --- Перемещение разделов и файлов (кнопки Вверх / Вниз и Drag-and-Drop) ---
+    function moveSectionByOffset(secId, delta) {
+      openMenuSectionId = null;
+      requirePin(async () => {
+        const idx = sections.findIndex(s => s.id === secId);
+        const targetIdx = idx + delta;
+        if (idx < 0 || targetIdx < 0 || targetIdx >= sections.length) return;
+
+        const backup = JSON.parse(JSON.stringify(sections));
+        const [moved] = sections.splice(idx, 1);
+        sections.splice(targetIdx, 0, moved);
+        render();
+
+        try {
+          await saveDbToGitHub(`Reorder section: ${moved.name}`);
+          showToast('Порядок разделов сохранён');
+        } catch (err) {
+          console.error(err);
+          sections = backup;
+          render();
+          showToast('Не удалось сохранить порядок');
+        }
+      });
+    }
+
+    function moveFileByOffset(fileId, delta) {
+      openMenuFileId = null;
+      requirePin(async () => {
+        const sectionFiles = filesMeta.filter(f => f.sectionId === currentSectionId);
+        const localIdx = sectionFiles.findIndex(f => f.id === fileId);
+        const targetLocalIdx = localIdx + delta;
+        if (localIdx < 0 || targetLocalIdx < 0 || targetLocalIdx >= sectionFiles.length) return;
+
+        const backup = JSON.parse(JSON.stringify(filesMeta));
+        const [moved] = sectionFiles.splice(localIdx, 1);
+        sectionFiles.splice(targetLocalIdx, 0, moved);
+
+        let ptr = 0;
+        filesMeta = filesMeta.map(f => (f.sectionId === currentSectionId ? sectionFiles[ptr++] : f));
+        render();
+
+        try {
+          await saveDbToGitHub(`Reorder file: ${moved.name}`);
+          showToast('Порядок файлов сохранён');
+        } catch (err) {
+          console.error(err);
+          filesMeta = backup;
+          render();
+          showToast('Не удалось сохранить порядок');
+        }
+      });
+    }
+
+    async function applyDraggedOrder(type, orderedIds) {
+      if (!orderedIds || orderedIds.length < 2) return;
+
+      if (type === 'section') {
+        const currentIds = sections.map(s => s.id);
+        if (JSON.stringify(currentIds) === JSON.stringify(orderedIds)) return;
+
+        const backup = JSON.parse(JSON.stringify(sections));
+        const map = new Map(sections.map(s => [s.id, s]));
+        sections = orderedIds.map(id => map.get(id)).filter(Boolean);
+        render();
+
+        try {
+          await saveDbToGitHub('Reorder sections');
+          showToast('Порядок разделов сохранён');
+        } catch (err) {
+          console.error(err);
+          sections = backup;
+          render();
+          showToast('Ошибка при сохранении порядка');
+        }
+      } else if (type === 'file' && currentSectionId) {
+        const sectionFiles = filesMeta.filter(f => f.sectionId === currentSectionId);
+        const currentIds = sectionFiles.map(f => f.id);
+        if (JSON.stringify(currentIds) === JSON.stringify(orderedIds)) return;
+
+        const backup = JSON.parse(JSON.stringify(filesMeta));
+        const map = new Map(sectionFiles.map(f => [f.id, f]));
+        const reordered = orderedIds.map(id => map.get(id)).filter(Boolean);
+        let ptr = 0;
+        filesMeta = filesMeta.map(f => (f.sectionId === currentSectionId ? reordered[ptr++] : f));
+        render();
+
+        try {
+          await saveDbToGitHub('Reorder files');
+          showToast('Порядок файлов сохранён');
+        } catch (err) {
+          console.error(err);
+          filesMeta = backup;
+          render();
+          showToast('Ошибка при сохранении порядка');
+        }
+      }
+    }
+
+    function setupDragSorting(container, type) {
+      if (!container || !isUnlocked) return;
+      const handles = container.querySelectorAll('.drag-handle');
+
+      handles.forEach(handle => {
+        handle.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+
+          const card = handle.closest('.sortable-item');
+          if (!card) return;
+
+          openMenuFileId = null;
+          openMenuSectionId = null;
+          openWorkersMenu = false;
+
+          card.classList.add('is-dragging');
+          const startY = e.clientY;
+
+          const onPointerMove = (moveEvent) => {
+            moveEvent.preventDefault();
+            const dy = moveEvent.clientY - startY;
+            card.style.transform = `translateY(${dy}px) scale(1.015)`;
+
+            const siblings = Array.from(container.querySelectorAll('.sortable-item:not(.is-dragging)'));
+            for (const sib of siblings) {
+              const rect = sib.getBoundingClientRect();
+              const midY = rect.top + rect.height / 2;
+              if (moveEvent.clientY < midY) {
+                if (sib.previousElementSibling !== card) {
+                  container.insertBefore(card, sib);
+                }
+                break;
+              } else if (sib === siblings[siblings.length - 1] && moveEvent.clientY >= midY) {
+                if (sib.nextElementSibling !== card) {
+                  container.insertBefore(card, sib.nextElementSibling);
+                }
+              }
+            }
+          };
+
+          const finishDrag = async () => {
+            document.removeEventListener('pointermove', onPointerMove);
+            document.removeEventListener('pointerup', finishDrag);
+            document.removeEventListener('pointercancel', finishDrag);
+
+            card.classList.remove('is-dragging');
+            card.style.transform = '';
+
+            const orderedIds = Array.from(container.querySelectorAll('.sortable-item'))
+              .map(el => el.getAttribute('data-sort-id'))
+              .filter(Boolean);
+
+            await applyDraggedOrder(type, orderedIds);
+          };
+
+          document.addEventListener('pointermove', onPointerMove, { passive: false });
+          document.addEventListener('pointerup', finishDrag);
+          document.addEventListener('pointercancel', finishDrag);
+        });
+      });
+    }
+
     // --- Рендеринг интерфейса ---
     function render() {
       const mainContent = document.getElementById('mainContent');
@@ -1179,7 +1368,7 @@
           return;
         }
 
-        mainContent.innerHTML = matchedFiles.map(file => renderFileCard(file, true)).join('');
+        mainContent.innerHTML = matchedFiles.map((file, idx) => renderFileCard(file, true, idx, matchedFiles.length)).join('');
         return;
       }
 
@@ -1197,7 +1386,7 @@
             </div>
           `;
         } else {
-          mainContent.innerHTML = sections.map(sec => {
+          mainContent.innerHTML = sections.map((sec, idx) => {
             const count = filesMeta.filter(f => f.sectionId === sec.id).length;
             const menuOpen = openMenuSectionId === sec.id;
             const iconObj = resolveSectionIcon(sec.icon);
@@ -1205,10 +1394,25 @@
               hex: sec.color || '#00B51A',
               bg: '#e8faeb'
             };
+            const isFirst = idx === 0;
+            const isLast = idx === sections.length - 1;
 
             return `
-              <div class="section-card relative bg-white rounded-2xl border border-gray-200 shadow-2xs transition flex items-center justify-between pr-2">
-                <button type="button" onclick="openSection('${sec.id}')" class="flex-1 flex items-center gap-3.5 p-4 text-left min-w-0 focus:outline-none">
+              <div data-sort-id="${sec.id}" class="sortable-item section-card relative bg-white rounded-2xl border border-gray-200 shadow-2xs transition flex items-center justify-between ${isUnlocked ? 'pl-1.5' : ''} pr-2">
+                ${isUnlocked ? `
+                  <div class="drag-handle p-2 text-gray-400 rounded-xl shrink-0 flex items-center justify-center" title="Потяните, чтобы изменить порядок">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                      <circle cx="9" cy="6" r="1.6"/>
+                      <circle cx="15" cy="6" r="1.6"/>
+                      <circle cx="9" cy="12" r="1.6"/>
+                      <circle cx="15" cy="12" r="1.6"/>
+                      <circle cx="9" cy="18" r="1.6"/>
+                      <circle cx="15" cy="18" r="1.6"/>
+                    </svg>
+                  </div>
+                ` : ''}
+
+                <button type="button" onclick="openSection('${sec.id}')" class="flex-1 flex items-center gap-3.5 ${isUnlocked ? 'py-4 pr-3 pl-1' : 'p-4'} text-left min-w-0 focus:outline-none">
                   <div style="background-color: ${colorObj.bg}; color: ${colorObj.hex};" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0">
                     ${iconObj.svg}
                   </div>
@@ -1230,7 +1434,24 @@
                     </svg>
                   </button>
                   ${menuOpen ? `
-                    <div class="absolute right-0 top-11 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5 z-20 w-48">
+                    <div class="absolute right-0 top-11 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5 z-20 w-52">
+                      ${!isFirst ? `
+                        <button type="button" onclick="moveSectionByOffset('${sec.id}', -1)" class="w-full px-3.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 font-medium flex items-center gap-2.5">
+                          <svg class="w-4 h-4 text-[#00B51A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m18 15-6-6-6 6"/>
+                          </svg>
+                          Переместить вверх
+                        </button>
+                      ` : ''}
+                      ${!isLast ? `
+                        <button type="button" onclick="moveSectionByOffset('${sec.id}', 1)" class="w-full px-3.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 font-medium flex items-center gap-2.5">
+                          <svg class="w-4 h-4 text-[#00B51A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m6 9 6 6 6-6"/>
+                          </svg>
+                          Переместить вниз
+                        </button>
+                      ` : ''}
+                      ${(!isFirst || !isLast) ? `<div class="my-1 border-t border-gray-100"></div>` : ''}
                       <button type="button" onclick="requestEditSection('${sec.id}')" class="w-full px-3.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 font-medium flex items-center gap-2.5">
                         <svg class="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                           <path d="M12 20h9"/>
@@ -1252,6 +1473,7 @@
               </div>
             `;
           }).join('');
+          setupDragSorting(mainContent, 'section');
         }
 
         // Отрисовка кнопки «Списки рабочих» чуть ниже разделов
@@ -1285,7 +1507,8 @@
         return;
       }
 
-      mainContent.innerHTML = sectionFiles.map(file => renderFileCard(file, false)).join('');
+      mainContent.innerHTML = sectionFiles.map((file, idx) => renderFileCard(file, false, idx, sectionFiles.length)).join('');
+      setupDragSorting(mainContent, 'file');
     }
 
     // --- Карточка-кнопка «Списки рабочих» под разделами ---
@@ -1506,13 +1729,29 @@
       }
     }
 
-    function renderFileCard(file, showSectionBadge) {
+    function renderFileCard(file, showSectionBadge, idx = 0, totalCount = 1) {
       const badgeStyle = getExtBadgeStyle(file.ext);
       const sec = showSectionBadge ? sections.find(s => s.id === file.sectionId) : null;
       const menuOpen = openMenuFileId === file.id;
+      const canReorder = !showSectionBadge;
+      const isFirst = idx === 0;
+      const isLast = idx === totalCount - 1;
 
       return `
-        <div class="bg-white rounded-2xl border border-gray-200 shadow-2xs p-3.5 flex items-center justify-between gap-2.5 transition">
+        <div data-sort-id="${file.id}" class="sortable-item bg-white rounded-2xl border border-gray-200 shadow-2xs p-3.5 ${isUnlocked && canReorder ? 'pl-1.5' : ''} flex items-center justify-between gap-2.5 transition">
+          ${isUnlocked && canReorder ? `
+            <div class="drag-handle p-1.5 text-gray-400 rounded-xl shrink-0 flex items-center justify-center" title="Потяните, чтобы изменить порядок">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="9" cy="6" r="1.6"/>
+                <circle cx="15" cy="6" r="1.6"/>
+                <circle cx="9" cy="12" r="1.6"/>
+                <circle cx="15" cy="12" r="1.6"/>
+                <circle cx="9" cy="18" r="1.6"/>
+                <circle cx="15" cy="18" r="1.6"/>
+              </svg>
+            </div>
+          ` : ''}
+
           <button type="button" onclick="viewFile('${file.id}')" class="file-open-btn flex items-center gap-3 min-w-0 flex-1 text-left focus:outline-none">
             <div class="w-11 h-11 rounded-xl ${badgeStyle} flex items-center justify-center font-extrabold text-xs shrink-0 tracking-tight">
               ${escapeHtml(file.ext)}
@@ -1570,11 +1809,36 @@
                 </svg>
               </button>
               ${menuOpen ? `
-                <div class="absolute right-0 top-11 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5 z-20 w-36">
+                <div class="absolute right-0 top-11 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5 z-20 w-52">
+                  ${canReorder && !isFirst ? `
+                    <button
+                      type="button"
+                      onclick="moveFileByOffset('${file.id}', -1)"
+                      class="w-full px-3.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 font-medium flex items-center gap-2.5"
+                    >
+                      <svg class="w-4 h-4 text-[#00B51A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m18 15-6-6-6 6"/>
+                      </svg>
+                      Переместить вверх
+                    </button>
+                  ` : ''}
+                  ${canReorder && !isLast ? `
+                    <button
+                      type="button"
+                      onclick="moveFileByOffset('${file.id}', 1)"
+                      class="w-full px-3.5 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 font-medium flex items-center gap-2.5"
+                    >
+                      <svg class="w-4 h-4 text-[#00B51A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m6 9 6 6 6-6"/>
+                      </svg>
+                      Переместить вниз
+                    </button>
+                  ` : ''}
+                  ${canReorder && (!isFirst || !isLast) ? `<div class="my-1 border-t border-gray-100"></div>` : ''}
                   <button
                     type="button"
                     onclick="requestDeleteFile('${file.id}')"
-                    class="w-full px-3.5 py-2 text-left text-sm text-red-600 hover:bg-red-50 font-semibold flex items-center gap-2"
+                    class="w-full px-3.5 py-2 text-left text-sm text-red-600 hover:bg-red-50 font-semibold flex items-center gap-2.5"
                   >
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
                       <polyline points="3 6 5 6 21 6"/>
@@ -1639,6 +1903,7 @@
           isUnlocked = true;
           updateLockUI();
           closeModal('pinModal');
+          render();
           showToast('Доступ на редактирование открыт');
           if (pendingAction) {
             const fn = pendingAction;
@@ -1696,14 +1961,14 @@
       const body = document.getElementById('pinSettingsBody');
       if (!isUnlocked) {
         body.innerHTML = `
-          <p>Сейчас портал открыт в режиме <b>только просмотра</b>. Чтобы добавлять, изменять или удалять файлы и разделы, введите секретный код.</p>
+          <p>Сейчас портал открыт в режиме <b>только просмотра</b>. Чтобы добавлять, изменять, менять порядок или удалять файлы и разделы, введите секретный код.</p>
           <button type="button" onclick="closeModal('pinSettingsModal'); requirePin(() => {})" class="w-full py-2.5 rounded-xl bg-[#00B51A] hover:bg-[#009c16] text-white font-semibold transition">
             Ввести секретный код
           </button>
         `;
       } else {
         body.innerHTML = `
-          <p class="text-green-700 font-medium">Редактирование разблокировано для текущей сессии.</p>
+          <p class="text-green-700 font-medium">Редактирование разблокировано для текущей сессии. Вы можете перетаскивать разделы и файлы за ручку слева.</p>
           <form onsubmit="changePinSubmit(event)" class="space-y-2 pt-1">
             <label class="block text-xs font-semibold text-gray-700">Изменить секретный код (4 цифры):</label>
             <div class="flex gap-2">
@@ -1740,6 +2005,7 @@
       isUnlocked = false;
       updateLockUI();
       closeModal('pinSettingsModal');
+      render();
       showToast('Режим только просмотра включён');
     }
 
@@ -2277,7 +2543,6 @@
         return '<div class="p-6 text-center text-sm text-gray-500">В таблице нет данных</div>';
       }
 
-      // Определяем реальное число непустых столбцов, чтобы пустые колонки справа не растягивали экран
       let maxCols = 0;
       for (const row of rows) {
         for (let c = row.length - 1; c >= 0; c--) {
