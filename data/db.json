@@ -296,17 +296,6 @@
       "sha": "8a6f38672273bbbb015d0ea36fc0ba7070662b15"
     },
     {
-      "id": "file-1797200751383-xvbt",
-      "sectionId": "sec-1797200625759",
-      "name": "5 - Типы полов 2 -12 этажей.pdf",
-      "ext": "PDF",
-      "mime": "application/pdf",
-      "size": 367706,
-      "date": "14.12.2026",
-      "storagePath": "data/files/sec-1797200625759/file-1797200751383-xvbt.pdf",
-      "sha": "4f60083cb08162003d6b781d8e1f7b2de4f9561d"
-    },
-    {
       "id": "file-1797200753835-gc8q",
       "sectionId": "sec-1797200625759",
       "name": "4  - Типы полов 1 и тех этажей.pdf",
@@ -316,6 +305,17 @@
       "date": "14.12.2026",
       "storagePath": "data/files/sec-1797200625759/file-1797200753835-gc8q.pdf",
       "sha": "da0cd22db45f081581b73878e3d8a9e55608a18e"
+    },
+    {
+      "id": "file-1797200751383-xvbt",
+      "sectionId": "sec-1797200625759",
+      "name": "5 - Типы полов 2 -12 этажей.pdf",
+      "ext": "PDF",
+      "mime": "application/pdf",
+      "size": 367706,
+      "date": "14.12.2026",
+      "storagePath": "data/files/sec-1797200625759/file-1797200751383-xvbt.pdf",
+      "sha": "4f60083cb08162003d6b781d8e1f7b2de4f9561d"
     },
     {
       "id": "file-1797200748954-oafv",
