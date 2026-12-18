@@ -1044,21 +1044,20 @@
   <script>
     // ==================== КОНФИГУРАЦИЯ ТАБЛИЦЫ СДАЧИ РАБОТ ====================
     const WORK_TYPES = [
-      { id: 'w1', label: 'Фиброцементная стяжка' },
-      { id: 'w2', label: 'Оштукатуривание стен I' },
-      { id: 'w3', label: 'Фиброцементная стяжка (2)' },
-      { id: 'w4', label: 'Плитка в МОП' },
-      { id: 'w5', label: 'Плитка стен в с/у' },
-      { id: 'w6', label: 'Обмазочная гидроизоляция' },
-      { id: 'w7', label: 'Тёплый пол' },
-      { id: 'w8', label: 'Плитка пола и 1-го ряда' },
-      { id: 'w9', label: 'Откосы и подоконники' },
-      { id: 'w10', label: 'Каркасы коробов квартир' },
+      { id: 'w2',  label: 'Штукатур. кв и МОП' },
+      { id: 'w3',  label: 'Стяжка кв и МОП' },
+      { id: 'w4',  label: 'Плитка в МОП' },
+      { id: 'w5',  label: 'Плитка стен в с/у' },
+      { id: 'w6',  label: 'Обмаз. гидро. в с/у' },
+      { id: 'w7',  label: 'Тёплый пол' },
+      { id: 'w8',  label: 'Плитка пола и 1-го р. с/у' },
+      { id: 'w9',  label: 'Откосы и подоконники' },
+      { id: 'w10', label: 'Каркасы коробов кв' },
       { id: 'w11', label: 'Каркасы коробов в МОП' },
-      { id: 'w12', label: 'Зашивка коробов квартир' },
+      { id: 'w12', label: 'Зашивка коробов кв' },
       { id: 'w13', label: 'Зашивка коробов в МОП' },
-      { id: 'w14', label: 'Каркасы подвесного потолка' },
-      { id: 'w15', label: 'Оштукатуривание стен' },
+      { id: 'w14', label: 'Каркасы подв. потолка' },
+      { id: 'w15', label: 'Оштукатур. стен ЛК' },
       { id: 'w16', label: 'Плитка на балконах' },
       { id: 'w17', label: 'Откосы дверей' }
     ];
@@ -1099,7 +1098,7 @@
           iconEl.innerHTML = `<svg class="w-3.5 h-3.5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
           labelEl.textContent = 'Тёмная';
         } else {
-          iconEl.innerHTML = `<svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+          iconEl.innerHTML = `<svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/></svg>`;
           labelEl.textContent = 'Светлая';
         }
       }
