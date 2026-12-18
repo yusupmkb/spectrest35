@@ -426,6 +426,9 @@
       z-index: 40;
       transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
+    .theme-toggle-btn.hidden {
+      display: none !important;
+    }
     .theme-toggle-btn:hover {
       border-color: var(--ral-6038);
       color: var(--ral-6038);
@@ -841,7 +844,7 @@
 
   </main>
 
-  <!-- Кнопка переключения темы слева внизу -->
+  <!-- Кнопка переключения темы слева внизу (только на главном экране) -->
   <button
     type="button"
     id="themeToggleBtn"
@@ -1096,7 +1099,7 @@
           iconEl.innerHTML = `<svg class="w-3.5 h-3.5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
           labelEl.textContent = 'Тёмная';
         } else {
-          iconEl.innerHTML = `<svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/></svg>`;
+          iconEl.innerHTML = `<svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
           labelEl.textContent = 'Светлая';
         }
       }
@@ -1746,6 +1749,7 @@
       const progressCardContainer = document.getElementById('progressTrackerCardContainer');
       const searchBarWrap = document.getElementById('searchBarWrap');
       const fabAddBtn = document.getElementById('fabAddBtn');
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
       const viewTitle = document.getElementById('viewTitle');
       const viewCount = document.getElementById('viewCount');
       const fabTooltip = document.getElementById('fabTooltip');
@@ -1754,6 +1758,16 @@
       workersContainer.classList.add('hidden');
       progressCardContainer.innerHTML = '';
       progressCardContainer.classList.add('hidden');
+
+      // Кнопка смены темы видна ТОЛЬКО на главном экране
+      if (themeToggleBtn) {
+        const isHomeScreen = !isViewingProgressTracker && !currentSectionId && searchQuery.length === 0;
+        if (isHomeScreen) {
+          themeToggleBtn.classList.remove('hidden');
+        } else {
+          themeToggleBtn.classList.add('hidden');
+        }
+      }
 
       // --- РЕЖИМ ПРОСМОТРА ТАБЛИЦЫ СДАЧИ РАБОТ ---
       if (isViewingProgressTracker) {
@@ -1787,7 +1801,7 @@
         `;
 
         const legendHtml = `
-          <div class="flex flex-wrap items-center gap-3 text-xs text-gray-600 mb-3 bg-white p-2.5 rounded-xl border border-gray-200">
+          <div class="flex flex-wrap items-center gap-3 text-xs text-gray-600 mt-3 bg-white p-2.5 rounded-xl border border-gray-200">
             <div class="flex items-center gap-1.5">
               <span class="w-4 h-4 rounded-sm bg-[#00B51A] inline-block border border-[#009c16]"></span>
               <span>Сдано</span>
@@ -1839,7 +1853,6 @@
 
         mainContent.innerHTML = `
           ${tabsHtml}
-          ${legendHtml}
           <div class="progress-table-wrap">
             <table class="progress-table">
               <thead>
@@ -1855,6 +1868,7 @@
               </tbody>
             </table>
           </div>
+          ${legendHtml}
         `;
         return;
       }
