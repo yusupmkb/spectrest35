@@ -318,6 +318,116 @@
       -webkit-overflow-scrolling: touch;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
+
+    /* Обёртка для подсказки прокрутки вправо */
+    .progress-scroll-outer {
+      position: relative;
+    }
+
+    /* Подсказка над таблицей */
+    .scroll-hint-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #008a14;
+      background-color: #eef8ea;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 6px 12px;
+      margin-bottom: 8px;
+      transition: opacity 0.2s ease, max-height 0.2s ease, margin 0.2s ease, padding 0.2s ease;
+    }
+    .scroll-hint-bar.is-hidden {
+      opacity: 0;
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      margin-bottom: 0;
+      overflow: hidden;
+      border-width: 0;
+      pointer-events: none;
+    }
+    html.dark-theme .scroll-hint-bar {
+      background-color: rgba(0, 181, 26, 0.14);
+      border-color: #1f4d36;
+      color: #86efac;
+    }
+
+    /* Градиентная тень у правого края, показывающая что есть ещё столбцы */
+    .progress-fade-right {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      right: 1px;
+      width: 44px;
+      border-radius: 0 15px 15px 0;
+      background: linear-gradient(to left, rgba(255, 255, 255, 0.96) 20%, rgba(255, 255, 255, 0));
+      pointer-events: none;
+      z-index: 4;
+      transition: opacity 0.2s ease;
+    }
+    html.dark-theme .progress-fade-right {
+      background: linear-gradient(to left, rgba(22, 27, 34, 0.96) 20%, rgba(22, 27, 34, 0));
+    }
+    .progress-fade-right.is-hidden {
+      opacity: 0;
+    }
+
+    /* Плавающая кнопка-стрелка вправо */
+    .progress-scroll-btn {
+      position: absolute;
+      top: 72px;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background-color: #00B51A;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 181, 26, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      cursor: pointer;
+      animation: nudgeRight 1.6s ease-in-out infinite;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+    .progress-scroll-btn:active {
+      transform: scale(0.92);
+    }
+    .progress-scroll-btn.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    html.dark-theme .progress-scroll-btn {
+      border-color: #161b22;
+    }
+
+    @keyframes nudgeRight {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(4px); }
+    }
+
+    /* Видимая аккуратная полоса прокрутки для таблицы */
+    .progress-table-wrap::-webkit-scrollbar {
+      height: 6px;
+    }
+    .progress-table-wrap::-webkit-scrollbar-track {
+      background: #f3f4f6;
+      border-radius: 0 0 16px 16px;
+    }
+    .progress-table-wrap::-webkit-scrollbar-thumb {
+      background: #00B51A;
+      border-radius: 9999px;
+    }
+    html.dark-theme .progress-table-wrap::-webkit-scrollbar-track {
+      background: #1f2630;
+    }
+
     .progress-table {
       border-collapse: collapse;
       width: max-content;
@@ -1660,6 +1770,39 @@
       render();
     }
 
+    function updateProgressScrollUI() {
+      const wrap = document.getElementById('progressTableWrap');
+      const fade = document.getElementById('progressFadeRight');
+      const btn = document.getElementById('progressScrollRightBtn');
+      const hint = document.getElementById('scrollHintBar');
+      if (!wrap || !fade || !btn) return;
+
+      const maxScroll = wrap.scrollWidth - wrap.clientWidth;
+      const canScrollRight = maxScroll > 8 && wrap.scrollLeft < maxScroll - 8;
+
+      if (canScrollRight) {
+        fade.classList.remove('is-hidden');
+        btn.classList.remove('is-hidden');
+      } else {
+        fade.classList.add('is-hidden');
+        btn.classList.add('is-hidden');
+      }
+
+      if (hint) {
+        if (maxScroll <= 8 || wrap.scrollLeft > 20) {
+          hint.classList.add('is-hidden');
+        } else {
+          hint.classList.remove('is-hidden');
+        }
+      }
+    }
+
+    function scrollProgressTableRight() {
+      const wrap = document.getElementById('progressTableWrap');
+      if (!wrap) return;
+      wrap.scrollBy({ left: Math.max(180, wrap.clientWidth * 0.65), behavior: 'smooth' });
+    }
+
     function handleHeaderBack() {
       if (isViewingProgressTracker) {
         goHome(); return;
@@ -2027,23 +2170,43 @@
 
         mainContent.innerHTML = `
           ${tabsHtml}
-          <div class="progress-table-wrap">
-            <table class="progress-table ${hasSelection ? 'has-col-selection' : ''}">
-              <thead>
-                <tr>
-                  <th class="corner-cell" title="Этаж">
-                    <div class="vertical-label">Этаж</div>
-                  </th>
-                  ${headerCells}
-                </tr>
-              </thead>
-              <tbody>
-                ${bodyRows}
-              </tbody>
-            </table>
+          <div id="scrollHintBar" class="scroll-hint-bar">
+            <span>Листайте таблицу вправо — там ещё виды работ</span>
+            <span class="shrink-0 font-bold">→</span>
+          </div>
+          <div class="progress-scroll-outer">
+            <div id="progressTableWrap" class="progress-table-wrap" onscroll="updateProgressScrollUI()">
+              <table class="progress-table ${hasSelection ? 'has-col-selection' : ''}">
+                <thead>
+                  <tr>
+                    <th class="corner-cell" title="Этаж">
+                      <div class="vertical-label">Этаж</div>
+                    </th>
+                    ${headerCells}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${bodyRows}
+                </tbody>
+              </table>
+            </div>
+            <div id="progressFadeRight" class="progress-fade-right is-hidden" aria-hidden="true"></div>
+            <button
+              type="button"
+              id="progressScrollRightBtn"
+              onclick="scrollProgressTableRight()"
+              class="progress-scroll-btn is-hidden"
+              aria-label="Листать вправо"
+              title="Показать следующие столбцы"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
+            </button>
           </div>
           ${legendHtml}
         `;
+        setTimeout(updateProgressScrollUI, 50);
         return;
       }
 
