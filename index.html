@@ -324,38 +324,6 @@
       position: relative;
     }
 
-    /* Подсказка над таблицей */
-    .scroll-hint-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #008a14;
-      background-color: #eef8ea;
-      border: 1px solid #bbf7d0;
-      border-radius: 12px;
-      padding: 6px 12px;
-      margin-bottom: 8px;
-      transition: opacity 0.2s ease, max-height 0.2s ease, margin 0.2s ease, padding 0.2s ease;
-    }
-    .scroll-hint-bar.is-hidden {
-      opacity: 0;
-      max-height: 0;
-      padding-top: 0;
-      padding-bottom: 0;
-      margin-bottom: 0;
-      overflow: hidden;
-      border-width: 0;
-      pointer-events: none;
-    }
-    html.dark-theme .scroll-hint-bar {
-      background-color: rgba(0, 181, 26, 0.14);
-      border-color: #1f4d36;
-      color: #86efac;
-    }
-
     /* Градиентная тень у правого края, показывающая что есть ещё столбцы */
     .progress-fade-right {
       position: absolute;
@@ -1774,7 +1742,6 @@
       const wrap = document.getElementById('progressTableWrap');
       const fade = document.getElementById('progressFadeRight');
       const btn = document.getElementById('progressScrollRightBtn');
-      const hint = document.getElementById('scrollHintBar');
       if (!wrap || !fade || !btn) return;
 
       const maxScroll = wrap.scrollWidth - wrap.clientWidth;
@@ -1786,14 +1753,6 @@
       } else {
         fade.classList.add('is-hidden');
         btn.classList.add('is-hidden');
-      }
-
-      if (hint) {
-        if (maxScroll <= 8 || wrap.scrollLeft > 20) {
-          hint.classList.add('is-hidden');
-        } else {
-          hint.classList.remove('is-hidden');
-        }
       }
     }
 
@@ -2170,10 +2129,6 @@
 
         mainContent.innerHTML = `
           ${tabsHtml}
-          <div id="scrollHintBar" class="scroll-hint-bar">
-            <span>Листайте таблицу вправо — там ещё виды работ</span>
-            <span class="shrink-0 font-bold">→</span>
-          </div>
           <div class="progress-scroll-outer">
             <div id="progressTableWrap" class="progress-table-wrap" onscroll="updateProgressScrollUI()">
               <table class="progress-table ${hasSelection ? 'has-col-selection' : ''}">
