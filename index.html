@@ -372,6 +372,8 @@
       width: 36px;
       min-width: 36px;
       vertical-align: bottom;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
     .vertical-label {
       writing-mode: vertical-rl;
@@ -404,6 +406,29 @@
     }
     .progress-cell-remark {
       background-color: #facc15;
+    }
+
+    /* Выделение выбранного столбика (вида работ) */
+    .work-header-cell.is-col-selected {
+      background-color: #dcfce7 !important;
+      color: #14532d !important;
+      box-shadow: inset 2px 0 0 #00B51A, inset -2px 0 0 #00B51A, inset 0 2px 0 #00B51A;
+    }
+    html.dark-theme .work-header-cell.is-col-selected {
+      background-color: rgba(0, 181, 26, 0.25) !important;
+      color: #86efac !important;
+    }
+    td.is-col-selected {
+      box-shadow: inset 2px 0 0 #00B51A, inset -2px 0 0 #00B51A;
+      position: relative;
+      z-index: 1;
+    }
+    .progress-table.has-col-selection td.is-col-dimmed,
+    .progress-table.has-col-selection th.is-col-dimmed {
+      opacity: 0.35;
+    }
+    .progress-table.has-col-selection td.is-col-dimmed .progress-cell-btn {
+      filter: grayscale(0.4);
     }
 
     /* Маленькая кнопка переключения темы слева внизу */
@@ -1044,17 +1069,17 @@
   <script>
     // ==================== КОНФИГУРАЦИЯ ТАБЛИЦЫ СДАЧИ РАБОТ ====================
     const WORK_TYPES = [
-      { id: 'w2',  label: 'Штукатур. кв и МОП' },
-      { id: 'w3',  label: 'Стяжка кв и МОП' },
+      { id: 'w2',  label: 'Штукатур. стен кв. и МОП' },
+      { id: 'w3',  label: 'Фиброцем. стяжка кв./МОП' },
       { id: 'w4',  label: 'Плитка в МОП' },
       { id: 'w5',  label: 'Плитка стен в с/у' },
-      { id: 'w6',  label: 'Обмаз. гидро. в с/у' },
+      { id: 'w6',  label: 'Обмаз. гидроизол. в с/у' },
       { id: 'w7',  label: 'Тёплый пол' },
       { id: 'w8',  label: 'Плитка пола и 1-го р. с/у' },
       { id: 'w9',  label: 'Откосы и подоконники' },
-      { id: 'w10', label: 'Каркасы коробов кв' },
+      { id: 'w10', label: 'Каркасы коробов кв.' },
       { id: 'w11', label: 'Каркасы коробов в МОП' },
-      { id: 'w12', label: 'Зашивка коробов кв' },
+      { id: 'w12', label: 'Зашивка коробов кв.' },
       { id: 'w13', label: 'Зашивка коробов в МОП' },
       { id: 'w14', label: 'Каркасы подв. потолка' },
       { id: 'w15', label: 'Оштукатур. стен ЛК' },
@@ -1071,8 +1096,14 @@
 
     let isViewingProgressTracker = false;
     let activeWorkSection = '3.1';
+    let highlightedWorkId = null;
     let workProgressData = { '3.1': {}, '3.2': {} };
     let selectedWorkCell = null;
+
+    function toggleWorkColumnHighlight(workId) {
+      highlightedWorkId = (highlightedWorkId === workId) ? null : workId;
+      render();
+    }
 
     // ==================== РУЧНОЕ ПЕРЕКЛЮЧЕНИЕ ТЕМЫ ====================
     const DEVICE_THEME_KEY = 'spectrest35_device_theme';
@@ -1813,15 +1844,25 @@
               <span class="w-4 h-4 rounded-sm bg-white inline-block border border-gray-300"></span>
               <span>Не сдавалось</span>
             </div>
-            <span class="text-[11px] text-gray-400 ml-auto">${isUnlocked ? 'Нажмите на ячейку для отметки' : 'Для отметки включите режим правки'}</span>
+            <span class="text-[11px] text-gray-400 ml-auto">${isUnlocked ? 'Нажмите на ячейку для отметки • На название — чтобы выделить столбик' : 'Нажмите на название работы, чтобы выделить столбик'}</span>
           </div>
         `;
 
-        const headerCells = WORK_TYPES.map(w => `
-          <th class="work-header-cell" title="${escapeHtml(w.label)}">
-            <div class="vertical-label">${escapeHtml(w.label)}</div>
-          </th>
-        `).join('');
+        const hasSelection = Boolean(highlightedWorkId);
+
+        const headerCells = WORK_TYPES.map(w => {
+          const isSelected = highlightedWorkId === w.id;
+          const selClass = isSelected ? 'is-col-selected' : (hasSelection ? 'is-col-dimmed' : '');
+          return `
+            <th
+              class="work-header-cell ${selClass}"
+              onclick="toggleWorkColumnHighlight('${w.id}')"
+              title="Нажмите, чтобы выделить: ${escapeHtml(w.label)}"
+            >
+              <div class="vertical-label">${escapeHtml(w.label)}</div>
+            </th>
+          `;
+        }).join('');
 
         const bodyRows = FLOOR_ROWS.map(floor => {
           const cells = WORK_TYPES.map(w => {
@@ -1830,8 +1871,10 @@
             const cls = status === 'done'
               ? 'progress-cell-done'
               : (status === 'remark' ? 'progress-cell-remark' : 'progress-cell-none');
+            const isSelected = highlightedWorkId === w.id;
+            const colCls = isSelected ? 'is-col-selected' : (hasSelection ? 'is-col-dimmed' : '');
             return `
-              <td>
+              <td class="${colCls}">
                 <button
                   type="button"
                   onclick="handleWorkCellClick('${floor}', '${w.id}')"
@@ -1853,7 +1896,7 @@
         mainContent.innerHTML = `
           ${tabsHtml}
           <div class="progress-table-wrap">
-            <table class="progress-table">
+            <table class="progress-table ${hasSelection ? 'has-col-selection' : ''}">
               <thead>
                 <tr>
                   <th class="corner-cell" title="Этаж">
