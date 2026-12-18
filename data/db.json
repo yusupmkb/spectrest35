@@ -28,6 +28,13 @@
       "system": false,
       "icon": "helmet",
       "color": "#00B51A"
+    },
+    {
+      "id": "sec-1797593240658",
+      "name": "Ttt",
+      "system": false,
+      "icon": "blueprint",
+      "color": "#7C3AED"
     }
   ],
   "files": [
