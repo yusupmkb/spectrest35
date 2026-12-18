@@ -291,6 +291,10 @@
       background-color: #1f2630;
       color: #e6edf3;
     }
+    html.dark-theme .progress-table .corner-cell {
+      background-color: #212833;
+      color: #9ba4b0;
+    }
     html.dark-theme .progress-table .work-header-cell {
       background-color: #161b22;
       color: #c9d1d9;
@@ -333,12 +337,14 @@
       background-color: #f9fafb;
       color: #1f2937;
       font-weight: 700;
-      font-size: 12px;
-      padding: 8px 10px;
-      text-align: left;
+      font-size: 11px;
+      padding: 4px 5px;
+      text-align: center;
       white-space: nowrap;
       border-right: 2px solid #d1d5db;
-      min-width: 112px;
+      width: 38px;
+      min-width: 38px;
+      max-width: 42px;
     }
     .progress-table .corner-cell {
       position: sticky;
@@ -346,10 +352,13 @@
       z-index: 3;
       background-color: #f3f4f6;
       border-right: 2px solid #d1d5db;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       color: #4b5563;
-      padding: 8px;
+      padding: 4px;
+      width: 38px;
+      min-width: 38px;
+      max-width: 42px;
     }
     .progress-table .work-header-cell {
       background-color: #f9fafb;
@@ -1060,7 +1069,7 @@
     let isViewingProgressTracker = false;
     let activeWorkSection = '3.1';
     let workProgressData = { '3.1': {}, '3.2': {} };
-    let selectedWorkCell = null; // { section, floor, workId, workLabel }
+    let selectedWorkCell = null;
 
     // ==================== РУЧНОЕ ПЕРЕКЛЮЧЕНИЕ ТЕМЫ ====================
     const DEVICE_THEME_KEY = 'spectrest35_device_theme';
@@ -1821,7 +1830,7 @@
           }).join('');
           return `
             <tr>
-              <td class="floor-cell">${escapeHtml(floor)}</td>
+              <td class="floor-cell">${escapeHtml(floor.replace('Этаж ', ''))}</td>
               ${cells}
             </tr>
           `;
@@ -1834,7 +1843,7 @@
             <table class="progress-table">
               <thead>
                 <tr>
-                  <th class="corner-cell">Этаж / Работа</th>
+                  <th class="corner-cell">Эт.</th>
                   ${headerCells}
                 </tr>
               </thead>
@@ -3048,4 +3057,3 @@
   </script>
 </body>
 </html>
-```[cite: 5, 6]
