@@ -988,39 +988,41 @@
     </div>
   </div>
 
-  <!-- ==================== МОДАЛЬНОЕ ОКНО: СЕКРЕТНЫЙ КОД ==================== -->
-  <div id="pinModal" class="hidden fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl text-center">
-      <div class="w-12 h-12 rounded-full brand-soft text-[#00B51A] flex items-center justify-center mx-auto mb-3">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-        </svg>
-      </div>
-      <h2 class="text-lg font-bold text-gray-900">Секретный код</h2>
-      <p class="text-xs text-gray-500 mt-1 mb-4">Введите 4-значный код для добавления, изменения или удаления</p>
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: СЕКРЕТНЫЙ КОД (ПОЧТИ НА ВЕСЬ ЭКРАН) ==================== -->
+  <div id="pinModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl w-full max-w-md min-h-[82vh] max-h-[94vh] p-6 sm:p-8 shadow-2xl text-center flex flex-col justify-between">
+      <div>
+        <div class="w-16 h-16 rounded-full brand-soft text-[#00B51A] flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <h2 class="text-2xl font-extrabold text-gray-900">Секретный код</h2>
+        <p class="text-sm text-gray-500 mt-1.5 mb-6">Введите 4-значный код для редактирования</p>
 
-      <div id="pinDots" class="flex justify-center gap-3 mb-3">
-        <span class="w-3.5 h-3.5 rounded-full border-2 border-gray-300 transition-all"></span>
-        <span class="w-3.5 h-3.5 rounded-full border-2 border-gray-300 transition-all"></span>
-        <span class="w-3.5 h-3.5 rounded-full border-2 border-gray-300 transition-all"></span>
-        <span class="w-3.5 h-3.5 rounded-full border-2 border-gray-300 transition-all"></span>
+        <div id="pinDots" class="flex justify-center gap-4 mb-3">
+          <span class="w-4 h-4 rounded-full border-2 border-gray-300 transition-all"></span>
+          <span class="w-4 h-4 rounded-full border-2 border-gray-300 transition-all"></span>
+          <span class="w-4 h-4 rounded-full border-2 border-gray-300 transition-all"></span>
+          <span class="w-4 h-4 rounded-full border-2 border-gray-300 transition-all"></span>
+        </div>
+        <div id="pinError" class="text-sm text-red-600 font-medium h-5 mb-2"></div>
       </div>
-      <div id="pinError" class="text-xs text-red-600 font-medium h-4 mb-2"></div>
 
-      <div class="grid grid-cols-3 gap-2 mb-3">
-        <button type="button" onclick="pressPinDigit('1')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-lg font-bold text-gray-800">1</button>
-        <button type="button" onclick="pressPinDigit('2')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-lg font-bold text-gray-800">2</button>
-        <button type="button" onclick="pressPinDigit('3')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-lg font-bold text-gray-800">3</button>
-        <button type="button" onclick="pressPinDigit('4')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-lg font-bold text-gray-800">4</button>
-        <button type="button" onclick="pressPinDigit('5')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-lg font-bold text-gray-800">5</button>
-        <button type="button" onclick="pressPinDigit('6')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-lg font-bold text-gray-800">6</button>
-        <button type="button" onclick="pressPinDigit('7')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-lg font-bold text-gray-800">7</button>
-        <button type="button" onclick="pressPinDigit('8')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-lg font-bold text-gray-800">8</button>
-        <button type="button" onclick="pressPinDigit('9')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-lg font-bold text-gray-800">9</button>
-        <button type="button" onclick="closeModal('pinModal')" class="py-3 rounded-xl text-xs font-semibold text-gray-500 hover:bg-gray-100">Отмена</button>
-        <button type="button" onclick="pressPinDigit('0')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-lg font-bold text-gray-800">0</button>
-        <button type="button" onclick="backspacePin()" class="py-3 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-100 flex items-center justify-center">⌫</button>
+      <div class="grid grid-cols-3 gap-3 sm:gap-3.5 w-full mt-4">
+        <button type="button" onclick="pressPinDigit('1')" class="h-16 sm:h-20 rounded-2xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-2xl sm:text-3xl font-bold text-gray-800 transition">1</button>
+        <button type="button" onclick="pressPinDigit('2')" class="h-16 sm:h-20 rounded-2xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-2xl sm:text-3xl font-bold text-gray-800 transition">2</button>
+        <button type="button" onclick="pressPinDigit('3')" class="h-16 sm:h-20 rounded-2xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-2xl sm:text-3xl font-bold text-gray-800 transition">3</button>
+        <button type="button" onclick="pressPinDigit('4')" class="h-16 sm:h-20 rounded-2xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-2xl sm:text-3xl font-bold text-gray-800 transition">4</button>
+        <button type="button" onclick="pressPinDigit('5')" class="h-16 sm:h-20 rounded-2xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-2xl sm:text-3xl font-bold text-gray-800 transition">5</button>
+        <button type="button" onclick="pressPinDigit('6')" class="h-16 sm:h-20 rounded-2xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-2xl sm:text-3xl font-bold text-gray-800 transition">6</button>
+        <button type="button" onclick="pressPinDigit('7')" class="h-16 sm:h-20 rounded-2xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-2xl sm:text-3xl font-bold text-gray-800 transition">7</button>
+        <button type="button" onclick="pressPinDigit('8')" class="h-16 sm:h-20 rounded-2xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-2xl sm:text-3xl font-bold text-gray-800 transition">8</button>
+        <button type="button" onclick="pressPinDigit('9')" class="h-16 sm:h-20 rounded-2xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-2xl sm:text-3xl font-bold text-gray-800 transition">9</button>
+        <button type="button" onclick="closeModal('pinModal')" class="h-16 sm:h-20 rounded-2xl text-sm font-semibold text-gray-500 hover:bg-gray-100 transition">Отмена</button>
+        <button type="button" onclick="pressPinDigit('0')" class="h-16 sm:h-20 rounded-2xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-2xl sm:text-3xl font-bold text-gray-800 transition">0</button>
+        <button type="button" onclick="backspacePin()" class="h-16 sm:h-20 rounded-2xl text-2xl font-semibold text-gray-600 hover:bg-gray-100 flex items-center justify-center transition">⌫</button>
       </div>
     </div>
   </div>
@@ -1105,10 +1107,120 @@
 
     const WORK_SECTIONS = ['3.1', '3.2'];
 
+    // Предзаполненные данные точно по вашим скриншотам (3.1 и 3.2)
+    const PROGRESS_SEED_VERSION = '2026-12-18-exact-v1';
+    const DEFAULT_WORK_PROGRESS = {
+      '3.1': {
+        'Этаж 12__w2': 'done', 'Этаж 12__w3': 'done', 'Этаж 12__w15': 'done',
+        'Этаж 11__w2': 'done', 'Этаж 11__w3': 'done', 'Этаж 11__w9': 'done',
+        'Этаж 11__w11': 'done', 'Этаж 11__w13': 'done', 'Этаж 11__w14': 'done',
+        'Этаж 11__w15': 'done', 'Этаж 11__w16': 'remark', 'Этаж 11__w17': 'done',
+        'Этаж 10__w2': 'done', 'Этаж 10__w3': 'done', 'Этаж 10__w9': 'done',
+        'Этаж 10__w10': 'remark', 'Этаж 10__w11': 'done', 'Этаж 10__w13': 'done',
+        'Этаж 10__w14': 'done', 'Этаж 10__w15': 'done', 'Этаж 10__w16': 'remark',
+        'Этаж 10__w17': 'done',
+        'Этаж 9__w2': 'done', 'Этаж 9__w3': 'done', 'Этаж 9__w9': 'done',
+        'Этаж 9__w10': 'remark', 'Этаж 9__w11': 'done', 'Этаж 9__w13': 'done',
+        'Этаж 9__w14': 'done', 'Этаж 9__w15': 'done', 'Этаж 9__w16': 'done',
+        'Этаж 9__w17': 'done',
+        'Этаж 8__w2': 'done', 'Этаж 8__w3': 'done', 'Этаж 8__w9': 'done',
+        'Этаж 8__w10': 'remark', 'Этаж 8__w11': 'done', 'Этаж 8__w13': 'done',
+        'Этаж 8__w14': 'done', 'Этаж 8__w15': 'done', 'Этаж 8__w16': 'done',
+        'Этаж 8__w17': 'done',
+        'Этаж 7__w2': 'done', 'Этаж 7__w3': 'done', 'Этаж 7__w4': 'done',
+        'Этаж 7__w5': 'remark', 'Этаж 7__w6': 'remark', 'Этаж 7__w7': 'remark',
+        'Этаж 7__w9': 'done', 'Этаж 7__w10': 'remark', 'Этаж 7__w11': 'done',
+        'Этаж 7__w13': 'done', 'Этаж 7__w14': 'done', 'Этаж 7__w15': 'done',
+        'Этаж 7__w16': 'done', 'Этаж 7__w17': 'done',
+        'Этаж 6__w2': 'done', 'Этаж 6__w3': 'done', 'Этаж 6__w4': 'done',
+        'Этаж 6__w5': 'remark', 'Этаж 6__w6': 'done', 'Этаж 6__w7': 'done',
+        'Этаж 6__w8': 'remark', 'Этаж 6__w9': 'done', 'Этаж 6__w10': 'remark',
+        'Этаж 6__w11': 'done', 'Этаж 6__w13': 'done', 'Этаж 6__w14': 'done',
+        'Этаж 6__w15': 'done', 'Этаж 6__w16': 'done', 'Этаж 6__w17': 'done',
+        'Этаж 5__w2': 'done', 'Этаж 5__w3': 'done', 'Этаж 5__w4': 'done',
+        'Этаж 5__w5': 'done', 'Этаж 5__w6': 'done', 'Этаж 5__w7': 'done',
+        'Этаж 5__w8': 'done', 'Этаж 5__w9': 'done', 'Этаж 5__w10': 'done',
+        'Этаж 5__w11': 'done', 'Этаж 5__w12': 'done', 'Этаж 5__w13': 'done',
+        'Этаж 5__w14': 'done', 'Этаж 5__w15': 'done', 'Этаж 5__w16': 'done',
+        'Этаж 5__w17': 'done',
+        'Этаж 4__w2': 'done', 'Этаж 4__w3': 'done', 'Этаж 4__w4': 'done',
+        'Этаж 4__w5': 'done', 'Этаж 4__w6': 'done', 'Этаж 4__w7': 'done',
+        'Этаж 4__w8': 'done', 'Этаж 4__w9': 'done', 'Этаж 4__w10': 'done',
+        'Этаж 4__w11': 'done', 'Этаж 4__w12': 'done', 'Этаж 4__w13': 'done',
+        'Этаж 4__w14': 'done', 'Этаж 4__w15': 'done', 'Этаж 4__w16': 'done',
+        'Этаж 4__w17': 'done',
+        'Этаж 3__w2': 'done', 'Этаж 3__w3': 'done', 'Этаж 3__w4': 'done',
+        'Этаж 3__w5': 'done', 'Этаж 3__w6': 'done', 'Этаж 3__w7': 'done',
+        'Этаж 3__w8': 'done', 'Этаж 3__w9': 'done', 'Этаж 3__w10': 'done',
+        'Этаж 3__w11': 'done', 'Этаж 3__w12': 'done', 'Этаж 3__w13': 'done',
+        'Этаж 3__w14': 'done', 'Этаж 3__w15': 'done', 'Этаж 3__w16': 'done',
+        'Этаж 3__w17': 'done',
+        'Этаж 2__w2': 'done', 'Этаж 2__w3': 'done', 'Этаж 2__w4': 'done',
+        'Этаж 2__w5': 'done', 'Этаж 2__w6': 'done', 'Этаж 2__w7': 'done',
+        'Этаж 2__w8': 'done', 'Этаж 2__w9': 'done', 'Этаж 2__w10': 'done',
+        'Этаж 2__w11': 'done', 'Этаж 2__w12': 'done', 'Этаж 2__w13': 'done',
+        'Этаж 2__w14': 'done', 'Этаж 2__w15': 'done', 'Этаж 2__w16': 'remark',
+        'Этаж 2__w17': 'done',
+        'Этаж 1__w2': 'done', 'Этаж 1__w3': 'done', 'Этаж 1__w15': 'done'
+      },
+      '3.2': {
+        'Этаж 12__w2': 'remark', 'Этаж 12__w3': 'remark', 'Этаж 12__w15': 'done',
+        'Этаж 11__w2': 'done', 'Этаж 11__w3': 'done', 'Этаж 11__w9': 'done',
+        'Этаж 11__w11': 'done', 'Этаж 11__w13': 'done', 'Этаж 11__w14': 'done',
+        'Этаж 11__w15': 'done', 'Этаж 11__w17': 'done',
+        'Этаж 10__w2': 'done', 'Этаж 10__w3': 'done', 'Этаж 10__w9': 'done',
+        'Этаж 10__w11': 'done', 'Этаж 10__w13': 'done', 'Этаж 10__w14': 'done',
+        'Этаж 10__w15': 'done', 'Этаж 10__w17': 'done',
+        'Этаж 9__w2': 'done', 'Этаж 9__w3': 'done', 'Этаж 9__w9': 'done',
+        'Этаж 9__w10': 'remark', 'Этаж 9__w11': 'done', 'Этаж 9__w13': 'done',
+        'Этаж 9__w14': 'done', 'Этаж 9__w15': 'done', 'Этаж 9__w16': 'done',
+        'Этаж 9__w17': 'done',
+        'Этаж 8__w2': 'done', 'Этаж 8__w3': 'done', 'Этаж 8__w9': 'done',
+        'Этаж 8__w10': 'remark', 'Этаж 8__w11': 'done', 'Этаж 8__w13': 'done',
+        'Этаж 8__w14': 'done', 'Этаж 8__w15': 'done', 'Этаж 8__w16': 'done',
+        'Этаж 8__w17': 'done',
+        'Этаж 7__w2': 'done', 'Этаж 7__w3': 'done', 'Этаж 7__w4': 'done',
+        'Этаж 7__w9': 'done', 'Этаж 7__w10': 'remark', 'Этаж 7__w11': 'done',
+        'Этаж 7__w13': 'done', 'Этаж 7__w14': 'done', 'Этаж 7__w15': 'done',
+        'Этаж 7__w16': 'done', 'Этаж 7__w17': 'done',
+        'Этаж 6__w2': 'done', 'Этаж 6__w3': 'done', 'Этаж 6__w4': 'done',
+        'Этаж 6__w5': 'done', 'Этаж 6__w6': 'done', 'Этаж 6__w7': 'done',
+        'Этаж 6__w8': 'done', 'Этаж 6__w9': 'done', 'Этаж 6__w10': 'remark',
+        'Этаж 6__w11': 'done', 'Этаж 6__w13': 'done', 'Этаж 6__w14': 'done',
+        'Этаж 6__w15': 'done', 'Этаж 6__w16': 'done', 'Этаж 6__w17': 'done',
+        'Этаж 5__w2': 'done', 'Этаж 5__w3': 'done', 'Этаж 5__w4': 'done',
+        'Этаж 5__w5': 'done', 'Этаж 5__w6': 'done', 'Этаж 5__w7': 'done',
+        'Этаж 5__w8': 'done', 'Этаж 5__w9': 'done', 'Этаж 5__w10': 'done',
+        'Этаж 5__w11': 'done', 'Этаж 5__w12': 'remark', 'Этаж 5__w13': 'done',
+        'Этаж 5__w14': 'done', 'Этаж 5__w15': 'done', 'Этаж 5__w16': 'done',
+        'Этаж 5__w17': 'done',
+        'Этаж 4__w2': 'done', 'Этаж 4__w3': 'done', 'Этаж 4__w4': 'done',
+        'Этаж 4__w5': 'done', 'Этаж 4__w6': 'done', 'Этаж 4__w7': 'done',
+        'Этаж 4__w8': 'done', 'Этаж 4__w9': 'done', 'Этаж 4__w10': 'done',
+        'Этаж 4__w11': 'done', 'Этаж 4__w12': 'remark', 'Этаж 4__w13': 'done',
+        'Этаж 4__w14': 'done', 'Этаж 4__w15': 'done', 'Этаж 4__w16': 'done',
+        'Этаж 4__w17': 'done',
+        'Этаж 3__w2': 'done', 'Этаж 3__w3': 'done', 'Этаж 3__w4': 'done',
+        'Этаж 3__w5': 'done', 'Этаж 3__w6': 'done', 'Этаж 3__w7': 'done',
+        'Этаж 3__w8': 'done', 'Этаж 3__w9': 'done', 'Этаж 3__w10': 'done',
+        'Этаж 3__w11': 'done', 'Этаж 3__w12': 'remark', 'Этаж 3__w13': 'done',
+        'Этаж 3__w14': 'done', 'Этаж 3__w15': 'done', 'Этаж 3__w16': 'done',
+        'Этаж 3__w17': 'done',
+        'Этаж 2__w2': 'done', 'Этаж 2__w3': 'done', 'Этаж 2__w4': 'done',
+        'Этаж 2__w5': 'done', 'Этаж 2__w6': 'done', 'Этаж 2__w7': 'done',
+        'Этаж 2__w8': 'done', 'Этаж 2__w9': 'done', 'Этаж 2__w10': 'remark',
+        'Этаж 2__w11': 'done', 'Этаж 2__w12': 'remark', 'Этаж 2__w13': 'done',
+        'Этаж 2__w14': 'done', 'Этаж 2__w15': 'done', 'Этаж 2__w16': 'remark',
+        'Этаж 2__w17': 'done',
+        'Этаж 1__w2': 'done', 'Этаж 1__w3': 'done', 'Этаж 1__w15': 'done'
+      }
+    };
+
     let isViewingProgressTracker = false;
     let activeWorkSection = '3.1';
     let highlightedWorkId = null;
-    let workProgressData = { '3.1': {}, '3.2': {} };
+    let workProgressData = JSON.parse(JSON.stringify(DEFAULT_WORK_PROGRESS));
+    let workProgressSeedVersion = PROGRESS_SEED_VERSION;
     let selectedWorkCell = null;
 
     function toggleWorkColumnHighlight(workId) {
@@ -1422,7 +1534,8 @@
         sections: sections,
         files: filesMeta,
         workersListFile: workersListFile,
-        workProgress: workProgressData
+        workProgress: workProgressData,
+        workProgressSeedVersion: workProgressSeedVersion
       };
       const contentBase64 = utf8ToBase64(JSON.stringify(payload, null, 2));
 
@@ -1470,10 +1583,11 @@
           sections = [...DEFAULT_SECTIONS];
           filesMeta = [];
           workersListFile = null;
-          workProgressData = { '3.1': {}, '3.2': {} };
+          workProgressData = JSON.parse(JSON.stringify(DEFAULT_WORK_PROGRESS));
+          workProgressSeedVersion = PROGRESS_SEED_VERSION;
           portalPin = '6263';
           render();
-          try { await saveDbToGitHub('Initialize portal database'); } catch (e) {}
+          try { await saveDbToGitHub('Initialize portal database with progress'); } catch (e) {}
           if (showNotify) showToast('База инициализирована');
           return;
         }
@@ -1487,9 +1601,16 @@
         filesMeta = parsed.files || [];
         workersListFile = parsed.workersListFile || null;
         portalPin = parsed.pin || '6263';
-        workProgressData = parsed.workProgress || { '3.1': {}, '3.2': {} };
-        if (!workProgressData['3.1']) workProgressData['3.1'] = {};
-        if (!workProgressData['3.2']) workProgressData['3.2'] = {};
+
+        if (parsed.workProgressSeedVersion !== PROGRESS_SEED_VERSION) {
+          workProgressData = JSON.parse(JSON.stringify(DEFAULT_WORK_PROGRESS));
+          workProgressSeedVersion = PROGRESS_SEED_VERSION;
+          try { await saveDbToGitHub('Seed work progress from screenshots'); } catch (e) {}
+        } else {
+          workProgressData = parsed.workProgress || { '3.1': {}, '3.2': {} };
+          if (!workProgressData['3.1']) workProgressData['3.1'] = {};
+          if (!workProgressData['3.2']) workProgressData['3.2'] = {};
+        }
 
         render();
         if (showNotify) showToast('Данные обновлены');
@@ -2459,29 +2580,25 @@
     }
 
     function openPinSettings() {
-      const body = document.getElementById('pinSettingsBody');
       if (!isUnlocked) {
-        body.innerHTML = `
-          <p>Сейчас портал открыт в режиме <b>только просмотра</b>. Чтобы добавлять, изменять, отмечать работы или удалять файлы и разделы, введите секретный код.</p>
-          <button type="button" onclick="closeModal('pinSettingsModal'); requirePin(() => {})" class="w-full py-2.5 rounded-xl bg-[#00B51A] hover:bg-[#009c16] text-white font-semibold transition">
-            Ввести секретный код
-          </button>
-        `;
-      } else {
-        body.innerHTML = `
-          <p class="text-green-700 font-medium">Редактирование разблокировано для текущей сессии. Вы можете отмечать выполненные работы и менять порядок разделов.</p>
-          <form onsubmit="changePinSubmit(event)" class="space-y-2 pt-1">
-            <label class="block text-xs font-semibold text-gray-700">Изменить секретный код (4 цифры):</label>
-            <div class="flex gap-2">
-              <input id="newPinInput" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="Новый код" class="flex-1 px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-[#00B51A]" />
-              <button type="submit" class="px-4 py-2 rounded-xl bg-[#00B51A] text-white text-xs font-semibold">Сохранить</button>
-            </div>
-          </form>
-          <button type="button" onclick="lockSession()" class="w-full py-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 text-xs font-semibold mt-2">
-            Заблокировать обратно
-          </button>
-        `;
+        requirePin(() => {});
+        return;
       }
+
+      const body = document.getElementById('pinSettingsBody');
+      body.innerHTML = `
+        <p class="text-green-700 font-medium">Редактирование разблокировано для текущей сессии. Вы можете отмечать выполненные работы и менять порядок разделов.</p>
+        <form onsubmit="changePinSubmit(event)" class="space-y-2 pt-1">
+          <label class="block text-xs font-semibold text-gray-700">Изменить секретный код (4 цифры):</label>
+          <div class="flex gap-2">
+            <input id="newPinInput" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="Новый код" class="flex-1 px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-[#00B51A]" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#00B51A] text-white text-xs font-semibold">Сохранить</button>
+          </div>
+        </form>
+        <button type="button" onclick="lockSession()" class="w-full py-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 text-xs font-semibold mt-2">
+          Заблокировать обратно
+        </button>
+      `;
       document.getElementById('pinSettingsModal').classList.remove('hidden');
     }
 
