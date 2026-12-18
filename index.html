@@ -352,10 +352,11 @@
       z-index: 3;
       background-color: #f3f4f6;
       border-right: 2px solid #d1d5db;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       color: #4b5563;
-      padding: 4px;
+      padding: 8px 4px;
+      vertical-align: bottom;
       width: 38px;
       min-width: 38px;
       max-width: 42px;
@@ -1095,7 +1096,7 @@
           iconEl.innerHTML = `<svg class="w-3.5 h-3.5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
           labelEl.textContent = 'Тёмная';
         } else {
-          iconEl.innerHTML = `<svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+          iconEl.innerHTML = `<svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/></svg>`;
           labelEl.textContent = 'Светлая';
         }
       }
@@ -1843,7 +1844,9 @@
             <table class="progress-table">
               <thead>
                 <tr>
-                  <th class="corner-cell">Эт.</th>
+                  <th class="corner-cell" title="Этаж">
+                    <div class="vertical-label">Этаж</div>
+                  </th>
                   ${headerCells}
                 </tr>
               </thead>
