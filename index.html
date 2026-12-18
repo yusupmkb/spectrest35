@@ -408,7 +408,7 @@
       background-color: #facc15;
     }
 
-    /* Выделение выбранного столбика (вида работ) */
+    /* Выделение выбранного столбика (вида работ) цельной зелёной рамкой */
     .work-header-cell.is-col-selected {
       background-color: #dcfce7 !important;
       color: #14532d !important;
@@ -417,11 +417,22 @@
     html.dark-theme .work-header-cell.is-col-selected {
       background-color: rgba(0, 181, 26, 0.25) !important;
       color: #86efac !important;
+      box-shadow: inset 2px 0 0 #00B51A, inset -2px 0 0 #00B51A, inset 0 2px 0 #00B51A;
     }
-    td.is-col-selected {
-      box-shadow: inset 2px 0 0 #00B51A, inset -2px 0 0 #00B51A;
+    .progress-table td.is-col-selected {
       position: relative;
       z-index: 1;
+      box-shadow: inset 2px 0 0 #00B51A, inset -2px 0 0 #00B51A;
+    }
+    .progress-table td.is-col-selected .progress-cell-btn {
+      width: calc(100% - 4px);
+      margin: 0 auto;
+    }
+    .progress-table tbody tr:last-child td.is-col-selected {
+      box-shadow: inset 2px 0 0 #00B51A, inset -2px 0 0 #00B51A, inset 0 -2px 0 #00B51A;
+    }
+    .progress-table tbody tr:last-child td.is-col-selected .progress-cell-btn {
+      height: calc(36px - 2px);
     }
     .progress-table.has-col-selection td.is-col-dimmed,
     .progress-table.has-col-selection th.is-col-dimmed {
