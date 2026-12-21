@@ -842,6 +842,135 @@
     .docx-content p { margin-bottom: 0.65em; }
     .docx-content table { border-collapse: collapse; width: 100%; margin: 1em 0; }
     .docx-content td, .docx-content th { border: 1px solid #d1d5db; padding: 6px 10px; }
+
+    /* ==================== АНИМАЦИЯ ВВОДА ПИНА И ГАЛОЧКИ ==================== */
+    .pin-boxes-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      height: 68px;
+      margin-bottom: 10px;
+    }
+
+    .pin-box {
+      width: 52px;
+      height: 62px;
+      border-radius: 14px;
+      border: 2px solid #d1d5db;
+      background-color: #f9fafb;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 800;
+      transition:
+        border-color 0.2s ease,
+        background-color 0.25s ease,
+        transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+        width 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+        height 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+        border-radius 0.28s ease,
+        opacity 0.2s ease;
+    }
+
+    html.dark-theme .pin-box {
+      background-color: #1f2630;
+      border-color: #3a4452;
+      color: #f0f6fc;
+    }
+
+    .pin-box.is-filled {
+      border-color: #00B51A;
+      transform: scale(1.06);
+    }
+
+    .pin-box.is-error {
+      border-color: #ef4444 !important;
+      color: #ef4444 !important;
+    }
+
+    /* Тряска при неверном коде */
+    .pin-boxes-wrap.is-shake {
+      animation: pinShake 0.35s ease;
+    }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    /* Этап 1: рамки становятся зелёными, цифры исчезают */
+    .pin-boxes-wrap.is-success-border .pin-box {
+      border-color: #00B51A;
+      color: transparent;
+    }
+
+    /* Этап 2: поочерёдное сжатие в зелёные точки */
+    .pin-boxes-wrap.is-success-dots .pin-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background-color: #00B51A;
+      border-color: #00B51A;
+      color: transparent;
+      font-size: 0;
+    }
+    .pin-boxes-wrap.is-success-dots .pin-box:nth-child(1) { transition-delay: 0ms; }
+    .pin-boxes-wrap.is-success-dots .pin-box:nth-child(2) { transition-delay: 60ms; }
+    .pin-boxes-wrap.is-success-dots .pin-box:nth-child(3) { transition-delay: 120ms; }
+    .pin-boxes-wrap.is-success-dots .pin-box:nth-child(4) { transition-delay: 180ms; }
+
+    /* Этап 3: точки выстраиваются в форму галочки */
+    .pin-boxes-wrap.is-success-v .pin-box:nth-child(1) {
+      transform: translate(34px, -2px);
+    }
+    .pin-boxes-wrap.is-success-v .pin-box:nth-child(2) {
+      transform: translate(22px, 14px);
+    }
+    .pin-boxes-wrap.is-success-v .pin-box:nth-child(3) {
+      transform: translate(12px, -2px);
+    }
+    .pin-boxes-wrap.is-success-v .pin-box:nth-child(4) {
+      transform: translate(4px, -16px);
+    }
+
+    /* Этап 4: точки плавно исчезают, поверх рисуется галочка */
+    .pin-boxes-wrap.is-success-check .pin-box {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .pin-check-svg {
+      position: absolute;
+      width: 66px;
+      height: 66px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .pin-boxes-wrap.is-success-check .pin-check-svg {
+      opacity: 1;
+    }
+    .pin-check-path {
+      stroke: #00B51A;
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke-dasharray: 80;
+      stroke-dashoffset: 80;
+    }
+    .pin-boxes-wrap.is-success-check .pin-check-path {
+      animation: drawCheck 0.38s cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
+    }
+    @keyframes drawCheck {
+      to { stroke-dashoffset: 0; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-24">
@@ -1079,11 +1208,14 @@
         <h2 class="text-2xl font-extrabold text-gray-900">Секретный код</h2>
         <p class="text-sm text-gray-500 mt-1.5 mb-6">Введите 4-значный код для редактирования</p>
 
-        <div id="pinDots" class="flex justify-center gap-4 mb-3">
-          <span class="w-4 h-4 rounded-full border-2 border-gray-300 transition-all"></span>
-          <span class="w-4 h-4 rounded-full border-2 border-gray-300 transition-all"></span>
-          <span class="w-4 h-4 rounded-full border-2 border-gray-300 transition-all"></span>
-          <span class="w-4 h-4 rounded-full border-2 border-gray-300 transition-all"></span>
+        <div id="pinDots" class="pin-boxes-wrap">
+          <span class="pin-box"></span>
+          <span class="pin-box"></span>
+          <span class="pin-box"></span>
+          <span class="pin-box"></span>
+          <svg class="pin-check-svg" viewBox="0 0 64 64" aria-hidden="true">
+            <path class="pin-check-path" d="M16 33 L28 45 L49 20" />
+          </svg>
         </div>
         <div id="pinError" class="text-sm text-red-600 font-medium h-5 mb-2"></div>
       </div>
@@ -1175,7 +1307,8 @@
       { id: 'w14', label: 'Каркасы подв. потолка' },
       { id: 'w15', label: 'Оштукатур. стен ЛК' },
       { id: 'w16', label: 'Плитка на балконах' },
-      { id: 'w17', label: 'Откосы дверей' }
+      { id: 'w17', label: 'Откосы дверей' },
+      { id: 'w18', label: 'Подготовка стен под обои' }
     ];
 
     const FLOOR_ROWS = [
@@ -1303,7 +1436,27 @@
 
     function toggleWorkColumnHighlight(workId) {
       highlightedWorkId = (highlightedWorkId === workId) ? null : workId;
-      render();
+
+      const table = document.querySelector('#progressTableWrap .progress-table');
+      if (!table) return;
+
+      const hasSelection = Boolean(highlightedWorkId);
+      table.classList.toggle('has-col-selection', hasSelection);
+
+      // Обновляем заголовки столбцов
+      table.querySelectorAll('th.work-header-cell').forEach(th => {
+        const isSelected = hasSelection && th.getAttribute('onclick')?.includes(`'${highlightedWorkId}'`);
+        th.classList.toggle('is-col-selected', isSelected);
+        th.classList.toggle('is-col-dimmed', hasSelection && !isSelected);
+      });
+
+      // Обновляем ячейки тела таблицы
+      table.querySelectorAll('tbody td:not(.floor-cell)').forEach(td => {
+        const btn = td.querySelector('.progress-cell-btn');
+        const isSelected = hasSelection && btn?.getAttribute('onclick')?.includes(`'${highlightedWorkId}'`);
+        td.classList.toggle('is-col-selected', isSelected);
+        td.classList.toggle('is-col-dimmed', hasSelection && !isSelected);
+      });
     }
 
     // ==================== РУЧНОЕ ПЕРЕКЛЮЧЕНИЕ ТЕМЫ ====================
@@ -1436,6 +1589,7 @@
     let isUnlocked = false;
     let pendingAction = null;
     let enteredPin = '';
+    let isPinAnimating = false;
     let openMenuFileId = null;
     let openMenuSectionId = null;
     let openWorkersMenu = false;
@@ -2631,50 +2785,105 @@
       if (isUnlocked) { actionCallback(); return; }
       pendingAction = actionCallback;
       enteredPin = '';
+      isPinAnimating = false;
+      resetPinAnimation();
       updatePinDots();
       document.getElementById('pinError').textContent = '';
       document.getElementById('pinModal').classList.remove('hidden');
     }
 
+    function resetPinAnimation() {
+      const wrap = document.getElementById('pinDots');
+      if (!wrap) return;
+      wrap.classList.remove(
+        'is-shake',
+        'is-success-border',
+        'is-success-dots',
+        'is-success-v',
+        'is-success-check'
+      );
+      wrap.querySelectorAll('.pin-box').forEach(box => {
+        box.classList.remove('is-filled', 'is-error');
+      });
+    }
+
     function pressPinDigit(digit) {
-      if (enteredPin.length >= 4) return;
+      if (isPinAnimating || enteredPin.length >= 4) return;
       enteredPin += digit;
       updatePinDots();
 
       if (enteredPin.length === 4) {
+        const wrap = document.getElementById('pinDots');
+
         if (enteredPin === portalPin) {
-          isUnlocked = true;
-          updateLockUI();
-          closeModal('pinModal');
-          render();
-          showToast('Доступ на редактирование открыт');
-          if (pendingAction) {
-            const fn = pendingAction;
-            pendingAction = null;
-            fn();
-          }
+          isPinAnimating = true;
+          document.getElementById('pinError').textContent = '';
+
+          // 1. Зелёные рамки, цифры исчезают
+          wrap.classList.add('is-success-border');
+
+          // 2. Сжатие рамок в зелёные точки (по очереди)
+          setTimeout(() => {
+            wrap.classList.add('is-success-dots');
+          }, 180);
+
+          // 3. Точки выстраиваются в форму галочки
+          setTimeout(() => {
+            wrap.classList.add('is-success-v');
+          }, 520);
+
+          // 4. Прорисовка плавной галочки
+          setTimeout(() => {
+            wrap.classList.add('is-success-check');
+          }, 780);
+
+          // 5. Разблокировка и закрытие окна
+          setTimeout(() => {
+            isUnlocked = true;
+            isPinAnimating = false;
+            updateLockUI();
+            closeModal('pinModal');
+            resetPinAnimation();
+            render();
+            showToast('Доступ на редактирование открыт');
+            if (pendingAction) {
+              const fn = pendingAction;
+              pendingAction = null;
+              fn();
+            }
+          }, 1450);
         } else {
+          isPinAnimating = true;
           document.getElementById('pinError').textContent = 'Неверный секретный код';
-          setTimeout(() => { enteredPin = ''; updatePinDots(); }, 450);
+          wrap.classList.add('is-shake');
+          wrap.querySelectorAll('.pin-box').forEach(b => b.classList.add('is-error'));
+
+          setTimeout(() => {
+            enteredPin = '';
+            isPinAnimating = false;
+            resetPinAnimation();
+            updatePinDots();
+          }, 500);
         }
       }
     }
 
     function backspacePin() {
+      if (isPinAnimating) return;
       enteredPin = enteredPin.slice(0, -1);
       document.getElementById('pinError').textContent = '';
       updatePinDots();
     }
 
     function updatePinDots() {
-      const dots = document.querySelectorAll('#pinDots span');
-      dots.forEach((dot, idx) => {
+      const boxes = document.querySelectorAll('#pinDots .pin-box');
+      boxes.forEach((box, idx) => {
         if (idx < enteredPin.length) {
-          dot.classList.add('bg-[#00B51A]', 'border-[#00B51A]');
-          dot.classList.remove('border-gray-300');
+          box.textContent = enteredPin[idx];
+          box.classList.add('is-filled');
         } else {
-          dot.classList.remove('bg-[#00B51A]', 'border-[#00B51A]');
-          dot.classList.add('border-gray-300');
+          box.textContent = '';
+          box.classList.remove('is-filled');
         }
       });
     }
