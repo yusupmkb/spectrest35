@@ -442,11 +442,11 @@
     .progress-table .work-header-cell {
       background-color: #f9fafb;
       color: #374151;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       line-height: 1.15;
-      padding: 8px 4px;
-      height: 148px;
+      padding: 10px 4px;
+      height: 190px;
       width: 36px;
       min-width: 36px;
       vertical-align: bottom;
@@ -458,9 +458,6 @@
       transform: rotate(180deg);
       white-space: nowrap;
       display: inline-block;
-      max-height: 136px;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
     .progress-cell-btn {
       width: 36px;
@@ -1981,7 +1978,19 @@
       }
 
       closeModal('workStatusModal');
+
+      // Запоминаем текущую позицию горизонтальной прокрутки таблицы
+      const prevWrap = document.getElementById('progressTableWrap');
+      const savedScrollLeft = prevWrap ? prevWrap.scrollLeft : 0;
+
       render();
+
+      // Возвращаем таблицу на то же место
+      const newWrap = document.getElementById('progressTableWrap');
+      if (newWrap) {
+        newWrap.scrollLeft = savedScrollLeft;
+        updateProgressScrollUI();
+      }
 
       try {
         await saveDbToGitHub(`Update work status ${section} ${floor}`);
@@ -1991,7 +2000,16 @@
         console.error(err);
         if (prevStatus === undefined) delete workProgressData[section][key];
         else workProgressData[section][key] = prevStatus;
+
+        const errWrapBefore = document.getElementById('progressTableWrap');
+        const errScrollLeft = errWrapBefore ? errWrapBefore.scrollLeft : savedScrollLeft;
         render();
+        const errWrapAfter = document.getElementById('progressTableWrap');
+        if (errWrapAfter) {
+          errWrapAfter.scrollLeft = errScrollLeft;
+          updateProgressScrollUI();
+        }
+
         showToast('Не удалось сохранить в облако');
       }
     }
