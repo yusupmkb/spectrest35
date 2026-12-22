@@ -495,14 +495,14 @@
     }
   ],
   "workersListFile": {
-    "id": "workers-1797276863416",
-    "name": "Отчет по рабочим. 14.12.26.xlsx",
+    "id": "workers-1797940885632",
+    "name": "Отчет по рабочим. 21.12.26.xlsx",
     "ext": "XLSX",
     "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    "size": 13427,
-    "date": "14.12.2026",
-    "storagePath": "data/workers/workers-1797276863416.xlsx",
-    "sha": "be8d5ec0044459dc80859c2051afb1fc3f0adb75"
+    "size": 13578,
+    "date": "22.12.2026",
+    "storagePath": "data/workers/workers-1797940885632.xlsx",
+    "sha": "624912457ecec022b0fc8e0b8c30fb69e172203c"
   },
   "workProgress": {
     "3.1": {
